@@ -8,7 +8,6 @@ import { app } from 'electron'
 import { IpcEvent, IpcEventPayload, HostState } from '../../ipc/types'
 import { ConfigStore } from './host-files/ConfigStore'
 import { addFileUploadRoutes } from './host-files/file-uploads'
-import type { AppUpdater } from './AppUpdater'
 import type { Logger } from './RemoteLogger'
 
 export const server = createServer()
@@ -76,7 +75,6 @@ server.on('upgrade', (req, socket, head) => {
 })
 
 export async function startServer (
-  appUpdater: AppUpdater,
   logger: Logger
 ): Promise<number> {
   const configStore = new ConfigStore(eventPipe)
@@ -108,7 +106,6 @@ export async function startServer (
       res.setHeader('content-type', 'application/json')
       const resBody: HostState = {
         version: app.getVersion(),
-        updater: appUpdater.info,
         contents: await configStore.load()
       }
       res.end(JSON.stringify(resBody))

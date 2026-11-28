@@ -1,10 +1,9 @@
 import { screen, globalShortcut } from 'electron'
 import { uIOhook, UiohookKey, UiohookWheelEvent } from 'uiohook-napi'
 import { isModKey, KeyToElectron, mergeTwoHotkeys } from '../../../ipc/KeyToCode'
-import { typeInChat, stashSearch } from './text-box'
+import { typeInChat } from './text-box'
 import { WidgetAreaTracker } from '../windowing/WidgetAreaTracker'
 import { HostClipboard } from './HostClipboard'
-import { OcrWorker } from '../vision/link-main'
 import type { ShortcutAction } from '../../../ipc/types'
 import type { Logger } from '../RemoteLogger'
 import type { OverlayWindow } from '../windowing/OverlayWindow'
@@ -22,25 +21,12 @@ export class Shortcuts {
   private areaTracker: WidgetAreaTracker
   private clipboard: HostClipboard
 
-  static async create (
-    logger: Logger,
-    overlay: OverlayWindow,
-    poeWindow: GameWindow,
-    gameConfig: GameConfig,
-    server: ServerEvents
-  ) {
-    const ocrWorker = await OcrWorker.create()
-    const shortcuts = new Shortcuts(logger, overlay, poeWindow, gameConfig, server, ocrWorker)
-    return shortcuts
-  }
-
-  private constructor (
+  constructor (
     private logger: Logger,
     private overlay: OverlayWindow,
     private poeWindow: GameWindow,
     private gameConfig: GameConfig,
-    private server: ServerEvents,
-    private ocrWorker: OcrWorker
+    private server: ServerEvents
   ) {
     this.areaTracker = new WidgetAreaTracker(server, overlay)
     this.clipboard = new HostClipboard(logger)
@@ -55,12 +41,6 @@ export class Shortcuts {
           }
         }
       })
-    })
-
-    this.server.onEventAnyClient('CLIENT->MAIN::user-action', (e) => {
-      if (e.action === 'stash-search') {
-        stashSearch(e.text, this.clipboard, this.overlay)
-      }
     })
 
     uIOhook.on('keydown', (e) => {
@@ -90,13 +70,11 @@ export class Shortcuts {
     actions: ShortcutAction[],
     stashScroll: boolean,
     logKeys: boolean,
-    restoreClipboard: boolean,
-    language: string
+    restoreClipboard: boolean
   ) {
     this.stashScroll = stashScroll
     this.logKeys = logKeys
     this.clipboard.updateOptions(restoreClipboard)
-    this.ocrWorker.updateOptions(language)
 
     const allShortcuts = new Set([
       'Ctrl + C', 'Ctrl + V', 'Ctrl + A',
@@ -151,8 +129,6 @@ export class Shortcuts {
             name: 'MAIN->CLIENT::widget-action',
             payload: { target: entry.action.target }
           })
-        } else if (entry.action.type === 'stash-search') {
-          stashSearch(entry.action.text, this.clipboard, this.overlay)
         } else if (entry.action.type === 'copy-item') {
           const { action } = entry
 
@@ -174,27 +150,6 @@ export class Shortcuts {
             (entry.keepModKeys) ? entry.shortcut.split(' + ').filter(key => isModKey(key)) : undefined,
             this.gameConfig.showModsKey
           )
-        } else if (entry.action.type === 'ocr-text' && entry.action.target === 'heist-gems') {
-          if (process.platform !== 'win32') return
-
-          const { action } = entry
-          const pressTime = Date.now()
-          const imageData = this.poeWindow.screenshot()
-          this.ocrWorker.findHeistGems({
-            width: this.poeWindow.bounds.width,
-            height: this.poeWindow.bounds.height,
-            data: imageData
-          }).then(result => {
-            this.server.sendEventTo('last-active', {
-              name: 'MAIN->CLIENT::ocr-text',
-              payload: {
-                target: action.target,
-                pressTime,
-                ocrTime: result.elapsed,
-                paragraphs: result.recognized.map(p => p.text)
-              }
-            })
-          }).catch(() => {})
         }
       })
 

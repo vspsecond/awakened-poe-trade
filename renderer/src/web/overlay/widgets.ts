@@ -53,21 +53,3 @@ export interface PriceCheckWidget extends Widget {
   requestPricePrediction: boolean
   builtinBrowser: boolean
 }
-
-export interface StopwatchWidget extends Widget {
-  anchor: Anchor
-  toggleKey: string | null
-  resetKey: string | null
-}
-
-export interface DelveGridWidget extends Widget {
-  toggleKey: string | null
-}
-
-export interface ImageStripWidget extends Widget {
-  anchor: Anchor
-  images: Array<{
-    id: number
-    url: string
-  }>
-}

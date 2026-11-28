@@ -1,7 +1,6 @@
 export interface HostConfig {
   shortcuts: ShortcutAction[]
   restoreClipboard: boolean
-  clientLog: string | null
   gameConfig: string | null
   stashScroll: boolean
   overlayKey: string
@@ -18,14 +17,8 @@ export interface ShortcutAction {
     focusOverlay?: boolean
     target: string
   } | {
-    type: 'ocr-text'
-    target: 'heist-gems'
-  } | {
     type: 'trigger-event'
     target: string
-  } | {
-    type: 'stash-search'
-    text: string
   } | {
     type: 'toggle-overlay'
   } | {
@@ -37,25 +30,9 @@ export interface ShortcutAction {
   }
 }
 
-export type UpdateInfo =
-  {
-    state: 'initial' | 'checking-for-update'
-  } | {
-    state: 'update-available'
-    version: string
-    noDownloadReason: 'not-supported' | 'disabled-by-flag' | null
-  } | {
-    state: 'update-downloaded'
-    version: string
-  } | {
-    state: 'update-not-available' | 'error'
-    checkedAt: number
-  }
-
 export interface HostState {
   contents: string | null
   version: string
-  updater: UpdateInfo
 }
 
 export type IpcEvent =
@@ -68,14 +45,11 @@ export type IpcEvent =
   IpcTrackArea |
   // events used by any type of Client:
   IpcSaveConfig |
-  IpcUpdaterState |
-  IpcGameLog |
   IpcClientIsActive |
   IpcLogEntry |
   IpcHostConfig |
   IpcWidgetAction |
   IpcItemText |
-  IpcOcrText |
   IpcConfigChanged |
   IpcUserAction
 
@@ -150,30 +124,11 @@ type IpcItemText =
     focusOverlay: boolean
   }>
 
-type IpcOcrText =
-  Event<'MAIN->CLIENT::ocr-text', {
-    target: string
-    pressTime: number
-    ocrTime: number
-    paragraphs: string[]
-  }>
-
-type IpcGameLog =
-  Event<'MAIN->CLIENT::game-log', {
-    lines: string[]
-  }>
-
-type IpcUpdaterState =
-  Event<'MAIN->CLIENT::updater-state', UpdateInfo>
-
 // Hotkeyable actions are defined in `ShortcutAction`.
 // Actions below are triggered by user interaction with the UI.
 type IpcUserAction =
   Event<'CLIENT->MAIN::user-action', {
-    action: 'check-for-update' | 'update-and-restart' | 'quit'
-  } | {
-    action: 'stash-search'
-    text: string
+    action: 'quit'
   }>
 
 interface Event<TName extends string, TPayload = undefined> {
