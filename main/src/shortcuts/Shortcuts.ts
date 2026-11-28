@@ -134,7 +134,13 @@ export class Shortcuts {
 
           const pressPosition = screen.getCursorScreenPoint()
 
-          this.clipboard.readItemText()
+          // keys are pressed once the clipboard is prepared
+          this.clipboard.readItemText(() => {
+            pressKeysToCopyItemText(
+              (entry.keepModKeys) ? entry.shortcut.split(' + ').filter(key => isModKey(key)) : undefined,
+              this.gameConfig.showModsKey
+            )
+          })
             .then(clipboard => {
               this.areaTracker.removeListeners()
               this.server.sendEventTo('last-active', {
@@ -145,11 +151,6 @@ export class Shortcuts {
                 this.overlay.assertOverlayActive()
               }
             }).catch(() => {})
-
-          pressKeysToCopyItemText(
-            (entry.keepModKeys) ? entry.shortcut.split(' + ').filter(key => isModKey(key)) : undefined,
-            this.gameConfig.showModsKey
-          )
         }
       })
 
