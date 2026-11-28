@@ -1,35 +1,91 @@
 import { WebSocketServer, type WebSocket } from 'ws'
 import { type AddressInfo } from 'net'
-import { createServer } from 'http'
+import { createServer, type IncomingMessage, type ServerResponse } from 'http'
 import { EventEmitter } from 'events'
 import * as fs from 'fs'
 import * as path from 'path'
 import { app } from 'electron'
 import { IpcEvent, IpcEventPayload, HostState } from '../../ipc/types'
 import { ConfigStore } from './host-files/ConfigStore'
-import { addFileUploadRoutes } from './host-files/file-uploads'
 import type { Logger } from './RemoteLogger'
 
 export const server = createServer()
 const websocketServer = new WebSocketServer({ noServer: true })
 let lastActiveClient: WebSocket
 
-addFileUploadRoutes(server)
+let listenHost = '127.0.0.1'
+let listenPort = 0
+
+// Only the app's own page may use this server. Browsers always send Origin
+// (WebSocket, cross-site requests) and Sec-Fetch-Site, so other websites open
+// in a browser are refused; checking Host blocks DNS rebinding.
+export function isTrustedRequest (req: IncomingMessage): boolean {
+  const host = req.headers.host
+  if (!host) return false
+
+  if (listenHost === '127.0.0.1' || listenHost === 'localhost') {
+    const allowed = [`127.0.0.1:${listenPort}`, `localhost:${listenPort}`]
+    if (process.env.VITE_DEV_SERVER_URL) {
+      allowed.push(new URL(process.env.VITE_DEV_SERVER_URL).host)
+    }
+    if (!allowed.includes(host)) return false
+  }
+
+  const origin = req.headers.origin
+  if (origin != null && origin !== `http://${host}`) return false
+
+  const site = req.headers['sec-fetch-site']
+  if (site != null && site !== 'same-origin' && site !== 'none') return false
+
+  return true
+}
+
+export function denyRequest (res: ServerResponse) {
+  res.statusCode = 403
+  res.end()
+}
+
+const CONTENT_TYPES: Record<string, string> = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml'
+}
+
+function serveStatic (req: IncomingMessage, res: ServerResponse) {
+  let urlPath: string
+  try {
+    urlPath = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname)
+  } catch {
+    res.statusCode = 400
+    return res.end()
+  }
+  if (urlPath === '/') urlPath = '/index.html'
+
+  // keep the path inside the app folder
+  const filePath = path.join(__dirname, path.posix.normalize(urlPath))
+  if (!filePath.startsWith(__dirname + path.sep)) {
+    res.statusCode = 404
+    return res.end()
+  }
+
+  const contentType = CONTENT_TYPES[path.extname(filePath)]
+  if (contentType) res.setHeader('content-type', contentType)
+
+  fs.createReadStream(filePath)
+    .on('error', () => {
+      if (!res.headersSent) res.statusCode = 404
+      res.end()
+    })
+    .pipe(res)
+}
 
 if (!process.env.VITE_DEV_SERVER_URL) {
   server.addListener('request', (req, res) => {
-    if (req.url?.startsWith('/config') || req.url?.startsWith('/uploads') || req.url?.startsWith('/proxy')) return
+    if (req.url?.startsWith('/config') || req.url?.startsWith('/proxy')) return
+    if (!isTrustedRequest(req)) return denyRequest(res)
 
-    const filePath = (req.url === '/') ? '/index.html' : req.url!
-    switch (path.extname(filePath)) {
-      case '.html': res.setHeader('content-type', 'text/html'); break;
-      case '.js': res.setHeader('content-type', 'text/javascript'); break;
-      case '.json': res.setHeader('content-type', 'application/json'); break;
-      case '.svg': res.setHeader('content-type', 'image/svg+xml'); break;
-    }
-
-    fs.createReadStream(path.join(__dirname, filePath))
-      .pipe(res)
+    serveStatic(req, res)
   })
 }
 
@@ -66,8 +122,8 @@ export const eventPipe = {
 }
 
 server.on('upgrade', (req, socket, head) => {
-  if (req.url !== '/events') {
-    return req.destroy()
+  if (req.url !== '/events' || !isTrustedRequest(req)) {
+    return socket.destroy()
   }
   websocketServer.handleUpgrade(req, socket, head, (ws) => {
     websocketServer.emit('connection', ws, req)
@@ -103,6 +159,8 @@ export async function startServer (
 
   server.addListener('request', async (req, res) => {
     if (req.url === '/config') {
+      if (!isTrustedRequest(req)) return denyRequest(res)
+
       res.setHeader('content-type', 'application/json')
       const resBody: HostState = {
         version: app.getVersion(),
@@ -121,12 +179,14 @@ export async function startServer (
     if (hostArg) host = hostArg
     if (portArg) port = parseInt(portArg, 10)
   }
+  listenHost = host
 
   return new Promise((resolve, reject) => {
     server.listen({ port, host })
       .once('error', reject)
       .once('listening', () => {
-        resolve((server.address() as AddressInfo).port)
+        listenPort = (server.address() as AddressInfo).port
+        resolve(listenPort)
       })
   })
 }

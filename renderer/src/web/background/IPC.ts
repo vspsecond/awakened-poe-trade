@@ -56,16 +56,6 @@ class HostTransport {
     return config.contents
   }
 
-  async importFile (file: File): Promise<string> {
-    const response = await fetch(`/uploads/${file.name}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/octet-stream' },
-      body: file
-    })
-    const body = await response.json() as { name: string }
-    return body.name
-  }
-
   proxy: typeof window['fetch'] = async (url, init) => {
     return await window.fetch(`/proxy/${url as string}`, init)
   }
