@@ -44,13 +44,21 @@ export function filterMemoryStrands (ctx: FiltersCreationContext, hidden?: strin
 
 export function filterStoredExperience (ctx: FiltersCreationContext) {
   if (ctx.item.storedExperience != null) {
-    ctx.filters.push(propToFilter({
+    const filter = propToFilter({
       ref: 'Stored Experience: # (millions)',
       tradeId: 'item.stored_experience',
       roll: { min: 0, max: Number.MAX_SAFE_INTEGER, value: ctx.item.storedExperience / 1_000_000 },
+      dp: true,
       disabled: false,
       sources: []
-    }, ctx))
+    }, ctx)
+    // Prefill the field with this lens's exact stored experience
+    // instead of the generic "value minus search range".
+    if (filter.roll) {
+      filter.roll.min = filter.roll.value
+      filter.roll.default.min = filter.roll.value
+    }
+    ctx.filters.push(filter)
   }
 }
 

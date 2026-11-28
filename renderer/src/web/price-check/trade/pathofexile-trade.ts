@@ -579,8 +579,8 @@ export function createTradeRequest (filters: ItemFilters, stats: FilterOrGroup[]
         propSet(query.filters, 'map_filters.filters.chart_sulphur.max', typeof input.max === 'number' ? input.max : undefined)
         break
       case 'item.stored_experience':
-        propSet(query.filters, 'misc_filters.filters.stored_experience.min', typeof input.min === 'number' ? input.min * 1_000_000 : undefined)
-        propSet(query.filters, 'misc_filters.filters.stored_experience.max', typeof input.max === 'number' ? input.max * 1_000_000 : undefined)
+        propSet(query.filters, 'misc_filters.filters.stored_experience.min', typeof input.min === 'number' ? Math.round(input.min * 1_000_000) : undefined)
+        propSet(query.filters, 'misc_filters.filters.stored_experience.max', typeof input.max === 'number' ? Math.round(input.max * 1_000_000) : undefined)
         break
     }
   }
