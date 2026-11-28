@@ -1,4 +1,5 @@
-productName: "Awakened PoE Trade"
+appId: "com.vspsecond.poe-trade-lite"
+productName: "PoE Trade Lite"
 npmRebuild: false
 toolsets:
   appimage: 1.0.3

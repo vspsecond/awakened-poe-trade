@@ -1,5 +1,5 @@
 {
-  "name": "awakened-poe-trade",
+  "name": "poe-trade-lite",
   "version": "3.30.102",
   "private": true,
   "scripts": {
@@ -13,7 +13,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/SnosMe/awakened-poe-trade.git"
+    "url": "https://github.com/vspsecond/awakened-poe-trade.git"
   },
   "main": "dist/main.js",
   "dependencies": {

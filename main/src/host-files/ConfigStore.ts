@@ -7,7 +7,8 @@ export const configDir = () => path.join(app.getPath('userData'), 'apt-lite-data
 
 // Config of the original Awakened PoE Trade, read once to import settings.
 // It is never written, so the original app keeps working with its own config.
-const upstreamConfig = () => path.join(app.getPath('userData'), 'apt-data', 'config.json')
+// This app's own data lives in its own folder (named after the package).
+const upstreamConfig = () => path.join(app.getPath('appData'), 'awakened-poe-trade', 'apt-data', 'config.json')
 
 export class ConfigStore {
   private isTmpFile = false
