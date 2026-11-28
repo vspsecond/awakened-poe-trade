@@ -12,6 +12,7 @@ import { Shortcuts } from './shortcuts/Shortcuts'
 import { AppTray } from './AppTray'
 import { OverlayVisibility } from './windowing/OverlayVisibility'
 import { HttpProxy } from './proxy'
+import { hardenSession } from './windowing/hardening'
 
 if (!app.requestSingleInstanceLock()) {
   app.exit()
@@ -25,6 +26,7 @@ app.enableSandbox()
 let tray: AppTray
 
 app.on('ready', async () => {
+  hardenSession()
   tray = new AppTray(eventPipe)
   const logger = new Logger(eventPipe)
   const gameConfig = new GameConfig(eventPipe, logger)

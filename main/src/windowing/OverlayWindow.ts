@@ -1,9 +1,10 @@
 import path from 'path'
-import { BrowserWindow, dialog, shell, Menu, WebContents } from 'electron'
+import { BrowserWindow, dialog, Menu, WebContents } from 'electron'
 import { OverlayController, OVERLAY_WINDOW_OPTS } from 'electron-overlay-window'
 import type { ServerEvents } from '../server'
 import type { Logger } from '../RemoteLogger'
 import type { GameWindow } from './GameWindow'
+import { hardenWindow, openExternalSafe } from './hardening'
 
 export class OverlayWindow {
   public isInteractable = false
@@ -46,13 +47,8 @@ export class OverlayWindow {
     ]))
 
     this.window.webContents.on('before-input-event', this.handleExtraCommands)
-    this.window.webContents.on('did-attach-webview', (_, webviewWebContents) => {
+    hardenWindow(this.window, (webviewWebContents) => {
       webviewWebContents.on('before-input-event', this.handleExtraCommands)
-    })
-
-    this.window.webContents.setWindowOpenHandler((details) => {
-      shell.openExternal(details.url)
-      return { action: 'deny' }
     })
   }
 
@@ -61,7 +57,7 @@ export class OverlayWindow {
       `http://localhost:${port}/index.html`
 
     if (!this.window) {
-      shell.openExternal(url)
+      openExternalSafe(url)
       return
     }
 
