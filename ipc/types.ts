@@ -51,7 +51,8 @@ export type IpcEvent =
   IpcWidgetAction |
   IpcItemText |
   IpcConfigChanged |
-  IpcUserAction
+  IpcUserAction |
+  IpcOpenBrowser
 
 export type IpcEventPayload<Name extends IpcEvent['name'], T extends IpcEvent = IpcEvent> =
   T extends { name: Name, payload: infer P } ? P : never
@@ -129,6 +130,12 @@ type IpcItemText =
 type IpcUserAction =
   Event<'CLIENT->MAIN::user-action', {
     action: 'quit'
+  }>
+
+// Exile Lens only: show a page in the built-in trade browser window.
+type IpcOpenBrowser =
+  Event<'CLIENT->MAIN::open-browser', {
+    url: string
   }>
 
 interface Event<TName extends string, TPayload = undefined> {
