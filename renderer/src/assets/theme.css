@@ -4,8 +4,8 @@
  * (see tailwind.config.js), so every value is defined only here.
  */
 :root {
-  --el-bg: rgba(12, 14, 18, 0.86);
-  --el-bg-raised: rgba(28, 31, 38, 0.92);
+  --el-bg: rgba(12, 14, 18, 0.97);
+  --el-bg-raised: rgba(28, 31, 38, 0.99);
   --el-bg-sunken: rgba(0, 0, 0, 0.28);
   --el-bg-hover: rgba(255, 255, 255, 0.05);
   --el-border: rgba(255, 255, 255, 0.08);
