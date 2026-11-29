@@ -20,3 +20,6 @@ The full rules for all three repos are in exile-lens `docs/CONVENTIONS.md`
   `bump-frontends` skill.
 - Upstream merges: daily by `upstream-sync.yml`; conflicts arrive as a PR
   labelled `upstream-sync`, resolve them with the `upstream-sync` skill.
+- Requests: anything new or changed → `make-change` skill; changes from the
+  original app (new league, fixes, a feature it has) → `update-from-upstream`.
+  Map of all repos and files: `../exile-lens/docs/REPO-MAP.md`.
