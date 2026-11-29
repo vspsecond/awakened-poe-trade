@@ -4,14 +4,14 @@
       left: relativePos.left,
       width: '5rem',
       height: '5rem',
-      background: 'rgba(255,255,255,0.35)'
-    }" style="box-shadow: 0 1px 3px 0 rgb(0, 0, 0), 0 1px 2px 0 rgb(0, 0, 0);">
+      background: 'rgba(226,184,102,0.14)'
+    }" style="border: 2px solid rgba(226,184,102,0.7); box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.5);">
     <div class="relative rounded-full" :style="{
-      top: `1.875rem`,
-      left: `1.875rem`,
+      top: `1.75rem`,
+      left: `1.75rem`,
       width: '1.25rem',
       height: '1.25rem',
-      background: 'rgba(255,255,255,0.5)'
+      background: 'rgba(226,184,102,0.8)'
     }"></div>
   </div>
 </template>

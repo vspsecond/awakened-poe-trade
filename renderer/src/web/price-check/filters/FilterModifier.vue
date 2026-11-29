@@ -1,5 +1,5 @@
 <template>
-  <div :class="[$style.filter, { [$style.grouped]: grouped }]">
+  <div :class="[$style.filter, { [$style.grouped]: grouped, [$style.selected]: !isDisabled }]">
     <div v-if="showSourceInfo" :class="$style['mods']">
       <div class="pl-5 py-1" v-for="(source, idx) of filter.sources" :key="idx">
         <source-info :source="source" :filter="filter" />
@@ -57,7 +57,7 @@
         <div class="w-5 flex flex-shrink-0 items-start">
           <ui-popover v-if="isHidden" tag-name="div" class="flex" placement="right-start" boundary="#price-window">
             <template #target>
-              <span class="text-xs leading-none text-gray-600 cursor-pointer">
+              <span class="text-xs leading-none text-el-text-3 cursor-pointer">
                 <i class="fas fa-eye-slash" :class="{ 'faa-ring': !isDisabled }"></i>
               </span>
             </template>
@@ -345,14 +345,35 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .filter {
-  padding: theme('spacing.2') 0;
-  border-bottom: 1px solid theme('colors.gray.700');
+  padding: theme('spacing.2') theme('spacing.2') theme('spacing.2') theme('spacing[2.5]');
+  border-bottom: 1px solid var(--el-border);
   display: flex;
   align-items: baseline;
   position: relative;
+  transition: background-color var(--el-dur) var(--el-ease);
+
+  &:last-child {
+    border-bottom-color: transparent;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  &.selected::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.375rem;
+    bottom: 0.375rem;
+    width: 2px;
+    border-radius: 0 2px 2px 0;
+    background: var(--el-accent);
+    opacity: 0.75;
+  }
 }
 .filter.grouped {
-  padding-left: theme('spacing.5');
+  padding-left: theme('spacing.7');
 }
 
 .checkbox {
@@ -360,21 +381,14 @@ export default defineComponent({
   min-width: theme('width.5');
   margin-top: -99px; /* not allowed to extend baseline */
 
+  color: var(--el-accent);
+
   &:not(.checked) {
-    color: theme('colors.gray.500');
+    color: var(--el-text-3);
   }
 
   &.uncheckedHint {
-    animation: uncheckedHintAnim 0.5s ease-out infinite alternate;
-  }
-}
-
-@keyframes uncheckedHintAnim {
-  from {
-    color: theme('colors.gray.700');
-  }
-  to {
-    color: theme('colors.gray.500');
+    color: var(--el-accent-line);
   }
 }
 
@@ -401,38 +415,45 @@ export default defineComponent({
   display: flex;
   min-width: theme('width.5');
   padding-left: theme('spacing[1.5]');
-  color: theme('colors.gray.500');
+  color: var(--el-text-3);
   margin-top: -99px; /* not allowed to extend baseline */
 }
 
 .rollInput {
-  @apply bg-gray-900;
-  @apply text-gray-300;
-  @apply text-center;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--el-text);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
   @apply w-12;
   @apply px-1;
-  @apply border border-transparent;
+  height: 1.375rem;
+  border: 1px solid var(--el-border);
+  transition: border-color var(--el-dur) var(--el-ease);
 
-  &:first-child { @apply rounded-l; }
-  &:last-child { @apply rounded-r; }
+  &:first-child { border-radius: var(--el-radius-chip) 0 0 var(--el-radius-chip); }
+  &:last-child { border-radius: 0 var(--el-radius-chip) var(--el-radius-chip) 0; }
 
   &::placeholder {
-    @apply text-gray-700;
-    font-size: 0.8125rem;
+    color: var(--el-text-3);
+    font-size: 0.75rem;
   }
 
-  /* &:not(:placeholder-shown) { @apply border-gray-600; } */
+  &:hover {
+    border-color: var(--el-border-strong);
+  }
 
   &:focus {
-    @apply border-gray-500;
+    border-color: var(--el-accent-line);
+    box-shadow: 0 0 0 1px var(--el-accent-line);
+    position: relative;
     cursor: none;
   }
 }
 
 .qualityLabel {
   padding-right: theme('spacing.1');
-  color: theme('colors.gray.500');
-  font-size: 0.8125rem;
+  color: var(--el-text-2);
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 
@@ -442,11 +463,13 @@ export default defineComponent({
 }
 
 .mods {
-  @apply border-b-4 border-gray-500;
-  background: linear-gradient(to bottom, theme('colors.gray.800') , theme('colors.gray.900') );
-  @apply -mx-4 px-4;
+  background: var(--el-bg-raised-solid);
+  border: 1px solid var(--el-border-strong);
+  border-radius: var(--el-radius-menu);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  padding: theme('spacing.1') theme('spacing.2');
   position: absolute;
-  top: 100%;
+  top: calc(100% + 2px);
   left: 0;
   right: 0;
   pointer-events: none;
@@ -458,9 +481,11 @@ export default defineComponent({
 }
 
 .tag {
-  padding: 0 theme('spacing.1');
-  border-radius: theme('borderRadius.DEFAULT');
-  font-size: theme('fontSize.xs');
+  padding: 0.0625rem 0.3125rem;
+  border-radius: var(--el-radius-chip);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -485,8 +510,9 @@ export default defineComponent({
 .tag-explicit-rareonly {
   display: flex;
   align-items: center;
-  @apply -mx-1 pl-0.5 gap-x-0.5 text-gray-600;
-  text-shadow: 0 0 4px theme('colors.gray.900');
+  @apply -mx-1 pl-0.5 gap-x-0.5;
+  color: var(--el-text-3);
+  font-weight: 400;
   overflow: clip visible;
   min-width: 0;
 
@@ -535,8 +561,9 @@ export default defineComponent({
 .tag-mercenary-secondary,
 .tag-mercenary-utility,
 .tag-filter-group {
-  @apply -mx-1 text-gray-600;
-  text-shadow: 0 0 4px theme('colors.gray.900');
+  @apply -mx-1;
+  color: var(--el-text-3);
+  font-weight: 400;
 }
 .tag-scourge {
   @apply bg-orange-600 text-white; }
@@ -548,7 +575,8 @@ export default defineComponent({
   @apply bg-indigo-200 text-black; }
 .tag-pseudo,
 .tag-not {
-  @apply bg-gray-700 text-black; }
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--el-text-2); }
 
 .rollTag {
   width: theme('width.5');
@@ -562,28 +590,26 @@ export default defineComponent({
   white-space: pre;
   cursor: default;
   position: relative;
+  font-size: 0.75rem;
 
   & > div {
-    color: theme('colors.gray.500');
-    background: theme('colors.gray.800');
+    color: var(--el-text-3);
     min-width: min-content;
     box-sizing: content-box;
     padding-right: theme('spacing.2');
-  }
-
-  &::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-    pointer-events: none;
-    background: linear-gradient(to left, theme('colors.gray.800'), transparent 6rem);
+    border-radius: var(--el-radius-chip);
   }
 
   .filter:not(:hover) & {
     overflow: hidden;
+    -webkit-mask-image: linear-gradient(to left, transparent, #000 6rem);
+    mask-image: linear-gradient(to left, transparent, #000 6rem);
   }
-  .filter:hover &::after {
-    opacity: 0;
+  .filter:hover & > div {
+    position: relative;
+    z-index: 5;
+    background: var(--el-bg-raised-solid);
+    color: var(--el-text-2);
   }
 }
 </style>
@@ -603,7 +629,9 @@ export default defineComponent({
   }
 
   .search-text:hover & {
-    @apply bg-gray-700;
+    background: var(--el-bg-raised-solid);
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px var(--el-bg-raised-solid);
   }
 }
 </style>

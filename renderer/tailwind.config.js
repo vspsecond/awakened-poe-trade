@@ -2,7 +2,23 @@ module.exports = {
   content: ['./src/**/*.{ts,vue}'],
   theme: {
     extend: {
+      // Exile Lens "Dark glass" tokens (values live in src/assets/theme.css)
       fontFamily: {
+        sans: ['"Segoe UI Variable Text"', '"Segoe UI"', 'Inter', 'system-ui', 'sans-serif']
+      },
+      borderColor: {
+        DEFAULT: 'var(--el-border)'
+      },
+      borderRadius: {
+        panel: 'var(--el-radius)',
+        control: 'var(--el-radius-control)',
+        chip: 'var(--el-radius-chip)',
+        menu: 'var(--el-radius-menu)'
+      },
+      boxShadow: {
+        panel: 'var(--el-highlight), var(--el-shadow)',
+        highlight: 'var(--el-highlight)',
+        ring: 'var(--el-ring)'
       }
     },
     colors: {
@@ -12,16 +28,39 @@ module.exports = {
       black: '#000',
       white: '#fff',
 
+      // neutrals remapped to the Exile Lens palette so untouched markup fits
       gray: {
-        100: '#f7fafc',
-        200: '#edf2f7',
-        300: '#e2e8f0',
-        400: '#cbd5e0',
-        500: '#a0aec0',
-        600: '#718096',
-        700: '#4a5568',
-        800: '#2d3748',
-        900: '#1a202c',
+        100: '#e8eaed', // --el-text
+        200: '#d5d9df',
+        300: '#bec4cd',
+        400: '#a4abb6', // --el-text-2
+        500: '#8a919c',
+        600: '#6b7280', // --el-text-3
+        700: '#272b33',
+        800: '#181b21',
+        900: '#0e1014',
+        950: '#08090c'
+      },
+
+      // Exile Lens semantic colours
+      accent: {
+        DEFAULT: '#e2b866',
+        ink: '#1a1405',
+        soft: 'rgba(226, 184, 102, 0.14)'
+      },
+      positive: '#4ade80',
+      negative: '#f87171',
+      warning: '#fbbf24',
+      el: {
+        bg: 'var(--el-bg)',
+        raised: 'var(--el-bg-raised)',
+        sunken: 'var(--el-bg-sunken)',
+        hover: 'var(--el-bg-hover)',
+        border: 'var(--el-border)',
+        'border-strong': 'var(--el-border-strong)',
+        text: 'var(--el-text)',
+        'text-2': 'var(--el-text-2)',
+        'text-3': 'var(--el-text-3)'
       },
       red: {
         100: '#fff5f5',

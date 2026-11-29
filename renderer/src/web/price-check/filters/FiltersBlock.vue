@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="flex flex-wrap items-center pb-3 gap-2">
+    <div class="flex flex-wrap items-center pb-3 gap-1.5">
       <filter-btn-logical v-if="searchSub"
         :filter="searchSub" :text="searchSub.name ?? searchSub.baseType!" />
       <filter-btn-numeric v-if="filters.linkedSockets"
@@ -50,18 +50,16 @@
           : t('filters.selected_none')"
       />
     </div>
-    <div v-if="!statsVisibility.disabled && hasStats" class="mb-4" :class="(presets.length > 1) ? 'mt-1' : 'mt-4'">
-      <div class="flex" v-if="presets.length > 1">
-        <div class="w-5 border-b border-gray-700" />
-        <div class="flex divide-x border-gray-700 border-t border-l border-r rounded-t overflow-hidden">
+    <div v-if="!statsVisibility.disabled && hasStats" class="mb-3">
+      <div class="flex mb-2" v-if="presets.length > 1">
+        <div :class="$style.segmented">
           <button v-for="preset in presets"
             :class="[$style.presetBtn, { [$style.active]: preset.active }]"
             @click="selectPreset(preset.id)"
           >{{ t(preset.id) }}</button>
         </div>
-        <div class="flex-1 border-b border-gray-700" />
       </div>
-      <form @submit.prevent="handleStatsSubmit">
+      <form @submit.prevent="handleStatsSubmit" :class="$style.list">
         <template v-for="filter of filteredStats">
           <filter-group v-if="filter.group" :key="`group_${filter.meta.tag}_${filter.meta.text}`"
             :group="filter"
@@ -72,20 +70,20 @@
             :show-sources="showFilterSources" />
         </template>
         <div v-if="!filteredStats.length && !showUnknownMods"
-          class="border-b border-gray-700 py-2">{{ t('filters.empty') }}</div>
+          class="py-3 px-3 text-center text-el-text-2"><i class="fas fa-filter text-el-text-3 mr-1.5" />{{ t('filters.empty') }}</div>
         <template v-if="showUnknownMods">
           <unknown-modifier v-for="stat of item.unknownModifiers" :key="stat.type + '/' + stat.text"
             :stat="stat" />
         </template>
         <input type="submit" class="hidden" />
       </form>
-      <div class="flex gap-x-4">
-        <button @click="statsVisibility.disabled = !statsVisibility.disabled" class="bg-gray-700 px-2 py-1 text-gray-400 leading-none rounded-b w-40"
-          >{{ t('filters.collapse') }} <i class="fas fa-chevron-up pl-1 text-xs text-gray-600"></i></button>
+      <div class="flex items-center gap-x-4 pt-2">
+        <button @click="statsVisibility.disabled = !statsVisibility.disabled" class="el-btn el-btn--ghost -ml-2"
+          >{{ t('filters.collapse') }} <i class="fas fa-chevron-up text-xs text-el-text-3"></i></button>
         <ui-toggle v-if="filteredStats.length !== stats.length"
-          v-model="showHidden" class="text-gray-400 pt-2">{{ t('filters.hidden_toggle') }}</ui-toggle>
+          v-model="showHidden" class="text-el-text-2">{{ t('filters.hidden_toggle') }}</ui-toggle>
         <ui-toggle
-          v-model="showFilterSources" class="ml-auto text-gray-400 pt-2">{{ t('filters.mods_toggle') }}</ui-toggle>
+          v-model="showFilterSources" class="ml-auto text-el-text-2">{{ t('filters.mods_toggle') }}</ui-toggle>
       </div>
     </div>
   </div>
@@ -196,17 +194,38 @@ export default defineComponent({
 </script>
 
 <style lang="postcss" module>
+.segmented {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border-radius: 999px;
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+}
+
 .presetBtn {
-  @apply border-gray-700 bg-gray-800;
-  @apply px-2;
   min-width: 3rem;
+  height: 1.5rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  color: var(--el-text-2);
+  white-space: nowrap;
+  transition: background-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease);
 
   &:hover {
-    @apply bg-gray-700;
+    color: var(--el-text);
   }
 
   &.active {
-    background: linear-gradient(to bottom, theme('colors.gray.900'), theme('colors.gray.800'));
+    background: var(--el-bg-raised);
+    color: var(--el-accent);
+    box-shadow: var(--el-highlight), 0 1px 2px rgba(0, 0, 0, 0.4);
   }
+}
+
+.list {
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
 }
 </style>

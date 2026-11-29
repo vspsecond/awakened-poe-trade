@@ -1,5 +1,5 @@
 <template>
-  <span>
+  <span class="font-poe">
     <span v-for="(part, idx) of parts" :key="idx"
       :class="{
         'text-white font-exo2 font-semibold': part.placeholder,

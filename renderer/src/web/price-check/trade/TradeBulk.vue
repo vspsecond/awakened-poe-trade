@@ -1,39 +1,42 @@
 <template>
   <div v-if="!error" class="layout-column min-h-0" style="height: auto;">
     <div :class="$style.legacyMessage">
-      {{ t(':legacy_bulk_xchg_msg') }}
+      <i class="fas fa-circle-info" />
+      <span>{{ t(':legacy_bulk_xchg_msg') }}</span>
     </div>
     <!-- @TODO: fix "Matched" text jumping (min-height: 22px) -->
-    <div class="mb-2 flex pl-2 justify-between items-baseline" style="min-height: 1.375rem;">
-      <div class="flex items-center text-gray-500">
+    <div class="mb-2 flex justify-between items-center" style="min-height: 1.75rem;">
+      <div :class="$style.matched">
         <span class="mr-1">{{ t(':matched') }}</span>
-        <span v-if="!result" class="text-gray-600">...</span>
+        <span v-if="!result" class="el-spinner" />
         <div v-else class="flex items-center">
-          <button class="btn flex items-center mr-1" :style="{ background: selectedCurr !== 'xchgChaos' ? 'transparent' : undefined }"
-            @click="selectedCurr = 'xchgChaos'">
-            <img src="/images/chaos.png" :class="$style.currencyIcon">
-            <span>{{ result.xchgChaos.listed.value?.total ?? '?' }}</span>
-          </button>
-          <button class="btn flex items-center mr-1" :style="{ background: selectedCurr !== 'xchgStable' ? 'transparent' : undefined }"
-            @click="selectedCurr = 'xchgStable'">
-            <img src="/images/divine.png" :class="$style.currencyIcon">
-            <span>{{ result.xchgStable.listed.value?.total ?? '?' }}</span>
-          </button>
+          <div :class="$style.currSwitch">
+            <button :class="{ [$style.currActive]: selectedCurr === 'xchgChaos' }"
+              @click="selectedCurr = 'xchgChaos'">
+              <img src="/images/chaos.png" :class="$style.currencyIcon">
+              <span>{{ result.xchgChaos.listed.value?.total ?? '?' }}</span>
+            </button>
+            <button :class="{ [$style.currActive]: selectedCurr === 'xchgStable' }"
+              @click="selectedCurr = 'xchgStable'">
+              <img src="/images/divine.png" :class="$style.currencyIcon">
+              <span>{{ result.xchgStable.listed.value?.total ?? '?' }}</span>
+            </button>
+          </div>
           <span class="ml-1"><online-filter :filters="filters" api="bulk" /></span>
         </div>
       </div>
       <trade-links v-if="result"
         :get-link="makeTradeLink" />
     </div>
-    <div class="layout-column overflow-y-auto overflow-x-hidden">
-      <table class="table-stripped w-full">
+    <div class="layout-column overflow-y-auto overflow-x-hidden" :class="$style.tableWrap">
+      <table class="table-stripped w-full tabular">
         <thead>
           <tr class="text-left">
             <th :class="$style.tableHeading">
               <div class="px-2">{{ t(':price') }}</div>
             </th>
             <th :class="$style.tableHeading">
-              <div class="pl-1 pr-2 flex text-xs" style="line-height: 1.3125rem;"><span class="w-8 inline-block text-right -ml-px mr-px">{{ (selectedCurr === 'xchgChaos') ? 'chaos' : 'div' }}</span><span>{{ '\u2009' }}/{{ '\u2009' }}</span><span class="w-8 inline-block">{{ t(':bulk') }}</span></div>
+              <div class="pl-1 pr-2 flex"><span class="min-w-[2.5rem] inline-block text-right -ml-px mr-px">{{ (selectedCurr === 'xchgChaos') ? 'chaos' : 'div' }}</span><span>{{ '\u2009' }}/{{ '\u2009' }}</span><span class="w-8 inline-block">{{ t(':bulk') }}</span></div>
             </th>
             <th :class="$style.tableHeading">
               <div class="px-1">{{ t(':stock') }}</div>
@@ -58,24 +61,24 @@
             </tr>
             <tr v-else :key="result.id"
               :class="{ [$style.marketRatioRow]: ('marketRatio' in result) }">
-              <td class="px-2">{{ Number((result.exchangeAmount / result.itemAmount).toFixed(4)) }}</td>
-              <td class="pl-1 whitespace-nowrap"><span class="w-8 inline-block text-right">{{ Number(result.exchangeAmount.toFixed(1)) }}</span><span>{{ '\u2009' }}/{{ '\u2009' }}</span><span class="w-8 inline-block">{{ Number(result.itemAmount.toFixed(1)) }}</span></td>
+              <td class="pl-2 pr-3 whitespace-nowrap"><span :class="$style.price">{{ Number((result.exchangeAmount / result.itemAmount).toFixed(4)) }}</span><img :src="(selectedCurr === 'xchgChaos') ? '/images/chaos.png' : '/images/divine.png'" :class="$style.currencyImg"></td>
+              <td class="pl-1 whitespace-nowrap text-el-text-2"><span class="min-w-[2.5rem] inline-block text-right">{{ Number(result.exchangeAmount.toFixed(1)) }}</span><span>{{ '\u2009' }}/{{ '\u2009' }}</span><span class="w-8 inline-block">{{ Number(result.itemAmount.toFixed(1)) }}</span></td>
               <template v-if="'marketRatio' in result">
-                <td class="pl-1 pr-2 whitespace-nowrap text-center" :colspan="showSeller ? 4 : 3">{{ t(':market_ratio') }}</td>
+                <td class="pl-1 pr-2 whitespace-nowrap text-center" :colspan="showSeller ? 4 : 3"><span :class="$style.marketRatioLabel">{{ t(':market_ratio') }}</span></td>
               </template>
               <template v-else>
                 <td class="px-1 text-right">{{ result.stock }}</td>
-                <td class="px-1 text-right"><i v-if="result.stock < result.itemAmount" class="fas fa-exclamation-triangle mr-1 text-gray-500"></i>{{ Math.floor(result.stock / result.itemAmount) }}</td>
+                <td class="px-1 text-right"><i v-if="result.stock < result.itemAmount" class="fas fa-exclamation-triangle mr-1 text-warning text-xs"></i>{{ Math.floor(result.stock / result.itemAmount) }}</td>
                 <td class="pr-2 pl-4 whitespace-nowrap">
                   <div class="inline-flex items-center">
                     <div :class="[$style.accountStatus, $style[result.accountStatus]]"></div>
-                    <div class="ml-1 font-sans text-xs">{{ result.relativeDate }}</div>
+                    <div class="ml-1.5" :class="$style.date">{{ result.relativeDate }}</div>
                   </div>
-                  <span v-if="!showSeller && result.isMine" class="rounded px-1 text-gray-800 bg-gray-400 ml-1">{{ t('You') }}</span>
+                  <span v-if="!showSeller && result.isMine" :class="[$style.badge, $style.badgeYou]" class="ml-1">{{ t('You') }}</span>
                 </td>
                 <td v-if="showSeller" class="px-2 whitespace-nowrap">
-                  <span v-if="result.isMine" class="rounded px-1 text-gray-800 bg-gray-400">{{ t('You') }}</span>
-                  <span v-else class="font-sans text-xs">{{ showSeller === 'ign' ? result.ign : result.accountName }}</span>
+                  <span v-if="result.isMine" :class="[$style.badge, $style.badgeYou]">{{ t('You') }}</span>
+                  <span v-else :class="$style.date">{{ showSeller === 'ign' ? result.ign : result.accountName }}</span>
                 </td>
               </template>
             </tr>
@@ -89,7 +92,7 @@
     <p v-if="error.includes('JSON')">{{ t('app.leagues_failed_help') }}</p>
     <p v-else>Error: {{ error }}</p>
     <template #actions>
-      <button class="btn" @click="execSearch">{{ t('Retry') }}</button>
+      <button class="el-btn el-btn--primary" @click="execSearch">{{ t('Retry') }}</button>
       <button class="btn" @click="openTradeLink">{{ t('Browser') }}</button>
     </template>
   </ui-error-box>
@@ -337,45 +340,168 @@ export default defineComponent({
 </script>
 
 <style lang="postcss" module>
+.tableWrap {
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+}
+
 .tableHeading {
   @apply sticky top-0;
-  @apply bg-gray-800;
   @apply p-0 m-0;
+  z-index: 1;
+  background: var(--el-bg-solid);
   white-space: nowrap;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--el-text-3);
 
   & > div {
-    @apply border-b border-gray-700;
+    line-height: 1.75rem;
+    border-bottom: 1px solid var(--el-border);
   }
+}
+
+.price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text);
+}
+
+.currencyImg {
+  display: inline-block;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: -0.375rem 0 -0.3125rem 0.125rem;
+  vertical-align: baseline;
+}
+
+.currencyText {
+  margin-left: 0.25rem;
+  color: var(--el-text-2);
+  font-size: 0.8125rem;
 }
 
 .accountStatus {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 100%;
+  flex-shrink: 0;
+  background: var(--el-positive);
+  box-shadow: 0 0 4px rgba(74, 222, 128, 0.6);
 
-  /* &.online {} */
-  &.offline { @apply bg-red-600; }
-  &.afk { @apply bg-orange-500; }
+  &.offline { background: var(--el-negative); box-shadow: none; }
+  &.afk { background: var(--el-warning); box-shadow: none; }
 }
 
-.currencyIcon {
-  width: 1.75rem;
-  height: 1.75rem;
-  margin: -0.4375rem;
-  margin-right: 0.125rem;
-  filter: grayscale(1);
+.date {
+  color: var(--el-text-2);
+  font-size: 0.75rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.3125rem;
+  border-radius: var(--el-radius-chip);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--el-text-2);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.badgeYou {
+  background: var(--el-accent-soft);
+  color: var(--el-accent);
+}
+
+.matched {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--el-text-2);
+
+  & > b {
+    color: var(--el-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 .legacyMessage {
-  @apply rounded p-2 mb-3;
-  @apply border border-gray-600 bg-gray-700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--el-radius-control);
+  background: var(--el-accent-soft);
+  border: 1px solid rgba(226, 184, 102, 0.25);
+  color: var(--el-text);
   text-wrap-style: balance;
   text-align: center;
+
+  & > i {
+    color: var(--el-accent);
+  }
+}
+
+.currSwitch {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  margin-right: 0.25rem;
+  border-radius: 999px;
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+
+  & > button {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 1.375rem;
+    padding: 0 0.5rem 0 0.375rem;
+    border-radius: 999px;
+    color: var(--el-text-2);
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease);
+
+    &:hover {
+      color: var(--el-text);
+    }
+  }
+
+  & > button.currActive {
+    background: var(--el-bg-raised);
+    color: var(--el-text);
+    box-shadow: var(--el-highlight), 0 1px 2px rgba(0, 0, 0, 0.4);
+
+    & .currencyIcon {
+      filter: none;
+    }
+  }
+}
+
+.currencyIcon {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: -0.25rem 0;
+  filter: grayscale(1) opacity(0.7);
 }
 
 .marketRatioRow {
-  @apply bg-gray-700 !important;
-  outline: 1px solid theme('colors.gray.600');
-  outline-offset: -1px;
+  background: var(--el-accent-soft) !important;
+  box-shadow: inset 2px 0 0 var(--el-accent);
+}
+
+.marketRatioLabel {
+  color: var(--el-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 </style>

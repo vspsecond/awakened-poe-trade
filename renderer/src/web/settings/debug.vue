@@ -1,9 +1,9 @@
 <template>
   <div class="layout-column">
-    <div class="p-2 shadow">
+    <div class="px-5 py-3 border-b">
       <ui-checkbox v-model="logKeys">{{ t('settings.debug_hotkeys') }}</ui-checkbox>
     </div>
-    <pre class="p-2 overflow-y-scroll flex-1">{{ logs }}</pre>
+    <pre class="m-3 p-3 overflow-y-scroll flex-1 text-xs text-el-text-2 rounded-control bg-el-sunken border">{{ logs }}</pre>
   </div>
 </template>
 

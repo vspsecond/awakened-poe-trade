@@ -1,7 +1,7 @@
 <template>
-  <div class="flex justify-between bg-gray-700 rounded relative p-0.5 items-center h-5"
+  <div class="flex justify-between relative p-0.5 items-center h-5 tabular"
     ref="rootEl"
-    :class="$style[state.mode]"
+    :class="[$style.track, $style[state.mode]]"
     @mousedown="handleMousedown">
     <span :class="[$style.bound, { [$style.inclusive]: state.minInclusive }]">{{ bounds.min }}</span>
     <div v-if="state.mode !== 'none'"
@@ -110,18 +110,25 @@ export default defineComponent({
 </script>
 
 <style lang="postcss" module>
+.track {
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-chip);
+  cursor: ew-resize;
+}
 .tick {
   position: absolute;
   @apply w-0.5;
-  background: linear-gradient(to bottom, #000 10%, transparent 30%, transparent 70%, #000 90%);
+  background: linear-gradient(to bottom, var(--el-text) 15%, transparent 35%, transparent 65%, var(--el-text) 85%);
   height: 100%;
+  top: 0;
   pointer-events: none;
 }
 .fill {
   position: absolute;
   top: 0;
   bottom: 0;
-  @apply rounded;
+  border-radius: 4px;
   padding: inherit;
   background-clip: content-box;
   min-width: 0.75rem;
@@ -130,30 +137,31 @@ export default defineComponent({
   .min & {
     width: calc(100% - var(--left));
     right: 0;
-    background-image: linear-gradient(to right, transparent calc(-1 * var(--left) - 5%), theme('colors.gray.400') 80%);
+    background-image: linear-gradient(to right, transparent calc(-1 * var(--left) - 5%), rgba(226, 184, 102, 0.7) 80%);
   }
 
   .max & {
     width: calc(100% - var(--right));
     left: 0;
-    background-image: linear-gradient(to left, transparent calc(-1 * var(--right) - 5%), theme('colors.gray.400') 80%);
+    background-image: linear-gradient(to left, transparent calc(-1 * var(--right) - 5%), rgba(226, 184, 102, 0.7) 80%);
   }
 
   .range & {
     left: var(--left);
     right: var(--right);
-    background-color: theme('colors.gray.400');
+    background-color: rgba(226, 184, 102, 0.7);
   }
 }
 
 .bound {
   line-height: none;
   z-index: 1;
-  @apply text-gray-500;
+  font-size: 0.75rem;
+  color: var(--el-text-3);
   pointer-events: none;
   user-select: none;
 
-  &.inclusive { @apply text-black; }
+  &.inclusive { color: var(--el-accent-ink); font-weight: 600; }
 
   &:first-child { @apply pl-1; }
   &:last-child { @apply pr-1; }
@@ -161,9 +169,13 @@ export default defineComponent({
 
 .popup {
   position: absolute;
-  @apply bg-blue-600;
+  background: var(--el-accent);
+  color: var(--el-accent-ink);
+  font-weight: 600;
+  font-size: 0.75rem;
   @apply px-1 mb-1;
-  @apply rounded;
+  border-radius: var(--el-radius-chip);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
   bottom: 100%;
   min-width: 1.8rem;
   text-align: center;

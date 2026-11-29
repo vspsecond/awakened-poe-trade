@@ -1,9 +1,9 @@
 <template>
-  <div v-if="show" class="p-4 layout-column min-h-0">
+  <div v-if="show" class="p-3 layout-column min-h-0">
     <filter-name
       :filters="itemFilters"
       :item="item" />
-    <price-prediction v-if="showPredictedPrice" class="mb-4"
+    <price-prediction v-if="showPredictedPrice" class="mb-3"
       :item="item" />
     <price-trend v-else
       :item="item"
@@ -31,7 +31,7 @@
       @reset="resetTradeResults" />
     <div v-if="!doSearch" class="flex justify-between items-center">
       <div class="flex w-40" @mouseenter="handleSearchMouseenter">
-        <button class="btn" @click="doSearch = true" style="min-width: 5rem;">{{ t('Search') }}</button>
+        <button class="el-btn el-btn--primary el-btn--lg" @click="doSearch = true" style="min-width: 6rem;"><i class="fas fa-magnifying-glass text-xs" /> {{ t('Search') }}</button>
       </div>
       <trade-links v-if="tradeAPI === 'trade'"
         :get-link="makeTradeLink" />
@@ -248,14 +248,16 @@ export default defineComponent({
   display: flex;
   align-items: baseline;
   gap: theme('spacing.2');
-  margin-top: theme('spacing.4');
-  padding: theme('spacing.2') theme('spacing.4') theme('spacing.2') theme('spacing.3');
-  border-radius: theme('borderRadius.DEFAULT');
-  background: theme('colors.gray.900');
+  margin-top: theme('spacing.3');
+  padding: theme('spacing.2') theme('spacing.3');
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
   text-wrap-style: pretty;
 
   & > i {
-    color: theme('colors.gray.600');
+    color: var(--el-text-3);
   }
 }
 </style>

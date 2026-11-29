@@ -1,0 +1,435 @@
+/*
+ * Exile Lens "Dark glass" design tokens and shared component classes.
+ * Spec: exile-lens/docs/DESIGN.md. Tailwind maps to these variables
+ * (see tailwind.config.js), so every value is defined only here.
+ */
+:root {
+  --el-bg: rgba(12, 14, 18, 0.86);
+  --el-bg-raised: rgba(28, 31, 38, 0.92);
+  --el-bg-sunken: rgba(0, 0, 0, 0.28);
+  --el-bg-hover: rgba(255, 255, 255, 0.05);
+  --el-border: rgba(255, 255, 255, 0.08);
+  --el-border-strong: rgba(255, 255, 255, 0.16);
+  --el-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --el-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  /* opaque stand-ins for sticky headers that sit on top of scrolling rows */
+  --el-bg-solid: #101217;
+  --el-bg-raised-solid: #1c1f26;
+
+  --el-text: #e8eaed;
+  --el-text-2: #a4abb6;
+  --el-text-3: #6b7280;
+
+  --el-accent: #e2b866;
+  --el-accent-ink: #1a1405;
+  --el-accent-soft: rgba(226, 184, 102, 0.14);
+  --el-accent-line: rgba(226, 184, 102, 0.55);
+  --el-positive: #4ade80;
+  --el-negative: #f87171;
+  --el-warning: #fbbf24;
+
+  --el-ring: 0 0 0 2px rgba(226, 184, 102, 0.6);
+
+  --el-radius: 12px;
+  --el-radius-control: 8px;
+  --el-radius-chip: 6px;
+  --el-radius-menu: 10px;
+
+  --el-font: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --el-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --el-dur: 140ms;
+}
+
+/* ---------- base ---------- */
+
+#app {
+  font-family: var(--el-font);
+  color: var(--el-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+#app :focus-visible {
+  outline: 2px solid rgba(226, 184, 102, 0.6);
+  outline-offset: 1px;
+}
+
+#app ::selection {
+  background: rgba(226, 184, 102, 0.35);
+  color: #fff;
+}
+
+#app input::placeholder,
+#app textarea::placeholder {
+  color: var(--el-text-3);
+  opacity: 1;
+}
+
+/* thin scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ---------- panel / widget frame ---------- */
+
+.el-panel {
+  background: var(--el-bg);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  color: var(--el-text);
+}
+
+.el-card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-control);
+}
+
+.el-menu {
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-menu);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  color: var(--el-text);
+}
+
+/* brand mark: a gold ring with a small glint */
+.el-lens {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 999px;
+  border: 2px solid var(--el-accent);
+  box-shadow: inset 0 0 0 2px rgba(226, 184, 102, 0.18), 0 0 6px rgba(226, 184, 102, 0.25);
+}
+.el-lens::after {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  top: 1px;
+  right: 1px;
+  border-radius: 999px;
+  background: var(--el-accent);
+}
+.el-lens.el-lens--lg {
+  width: 3rem;
+  height: 3rem;
+  border-width: 4px;
+  box-shadow: inset 0 0 0 5px rgba(226, 184, 102, 0.14), 0 0 24px rgba(226, 184, 102, 0.22);
+}
+.el-lens.el-lens--lg::after {
+  width: 8px;
+  height: 8px;
+  top: 6px;
+  right: 6px;
+}
+
+/* ---------- buttons ---------- */
+
+.btn,
+.el-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  color: var(--el-text);
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: var(--el-highlight);
+  transition: background-color var(--el-dur) var(--el-ease), border-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease);
+}
+.btn:hover,
+.el-btn:hover {
+  background: #262a33;
+  border-color: var(--el-border-strong);
+}
+.btn:disabled,
+.el-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.el-btn--lg {
+  height: 2rem;
+  padding: 0 0.875rem;
+}
+.el-btn--primary {
+  background: var(--el-accent);
+  border-color: transparent;
+  color: var(--el-accent-ink);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.el-btn--primary:hover {
+  background: #ebc77f;
+  border-color: transparent;
+}
+.el-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--el-text-2);
+}
+.el-btn--ghost:hover {
+  background: var(--el-bg-hover);
+  border-color: transparent;
+  color: var(--el-text);
+}
+.el-btn--danger:hover {
+  color: var(--el-negative);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.btn-icon {
+  font-size: 0.75rem;
+  color: var(--el-text-3);
+}
+
+.el-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: var(--el-text-2);
+  transition: background-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease);
+}
+.el-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--el-text);
+}
+.el-icon-btn.is-active {
+  color: var(--el-accent);
+}
+
+/* ---------- inputs ---------- */
+
+.el-input {
+  display: block;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  color: var(--el-text);
+  transition: border-color var(--el-dur) var(--el-ease), box-shadow var(--el-dur) var(--el-ease);
+}
+.el-input:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+#app .el-input:focus,
+#app .el-input:focus-visible {
+  outline: none;
+  border-color: var(--el-border-strong);
+  box-shadow: var(--el-ring);
+}
+textarea.el-input {
+  height: auto;
+  padding: 0.375rem 0.5rem;
+}
+select.el-input {
+  padding-right: 1.75rem;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--el-text-2) 50%), linear-gradient(135deg, var(--el-text-2) 50%, transparent 50%);
+  background-position: calc(100% - 0.875rem) 52%, calc(100% - 0.625rem) 52%;
+  background-size: 0.25rem 0.25rem, 0.25rem 0.25rem;
+  background-repeat: no-repeat;
+  background-color: var(--el-bg-sunken);
+}
+select.el-input option {
+  background: #1c1f26;
+  color: var(--el-text);
+}
+
+.el-hotkey {
+  caret-color: transparent;
+  font-weight: 600;
+}
+#app .el-hotkey::placeholder {
+  color: var(--el-text);
+  font-weight: 600;
+}
+#app .el-hotkey.el-hotkey--unset::placeholder {
+  color: var(--el-negative);
+  font-weight: 400;
+}
+
+/* ---------- chips / keys ---------- */
+
+.el-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.375rem;
+  border-radius: var(--el-radius-chip);
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  white-space: nowrap;
+}
+.el-chip--accent {
+  background: var(--el-accent-soft);
+  border-color: rgba(226, 184, 102, 0.3);
+  color: var(--el-accent);
+}
+
+.el-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.375rem;
+  border-radius: var(--el-radius-chip);
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border-strong);
+  border-bottom-width: 2px;
+  color: var(--el-text);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- text helpers ---------- */
+
+.el-section-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--el-text);
+}
+.el-label {
+  color: var(--el-text-2);
+  margin-bottom: 0.25rem;
+}
+.el-hint {
+  color: var(--el-text-3);
+  font-size: 0.75rem;
+}
+.el-link {
+  color: var(--el-accent);
+  text-decoration: none;
+}
+.el-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- settings pages ---------- */
+
+.el-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 34rem;
+  padding: 1rem 1.25rem 1.5rem;
+}
+.el-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.el-field > .el-field__label {
+  color: var(--el-text-2);
+}
+.el-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-control);
+}
+.el-group__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--el-text);
+  margin: -0.125rem 0 0;
+}
+.el-notice {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
+}
+.el-notice > i {
+  color: var(--el-text-3);
+}
+.el-notice--warning {
+  background: rgba(251, 191, 36, 0.08);
+  border-color: rgba(251, 191, 36, 0.3);
+  color: var(--el-text);
+}
+.el-notice--warning > i {
+  color: var(--el-warning);
+}
+
+/* ---------- loading ---------- */
+
+.el-spinner {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 999px;
+  border: 2px solid rgba(226, 184, 102, 0.2);
+  border-top-color: var(--el-accent);
+  animation: el-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes el-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes el-pop-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes el-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .el-spinner {
+    animation: el-spin 1.6s linear infinite !important;
+  }
+}

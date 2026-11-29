@@ -1,35 +1,35 @@
 <template>
   <widget :config="config" :hideable="false" :removable="false" move-handles="corners" v-slot="{ isEditing }">
     <div class="widget-default-style">
-      <div class="p-1 flex gap-1 items-center text-base">
+      <div class="p-1.5 flex gap-1 items-center">
+        <span class="el-lens mx-1.5" title="Exile Lens" />
         <template v-for="widget in widgets" :key="widget.wmId">
           <button @click="toggle(widget)"
-            :class="widget.wmWants === 'show' ? 'border-gray-500' : 'border-gray-800'"
-            class="bg-gray-800 rounded text-gray-100 p-2 leading-none whitespace-nowrap border"
+            :class="[$style.widgetBtn, { [$style.active]: widget.wmWants === 'show' }]"
           >
-            <i v-if="widget.icon" class="fas align-bottom" :class="widget.icon" />
+            <i v-if="widget.icon" class="fas" :class="widget.icon" />
             <template v-if="widget.title">{{ widget.title }}</template>
           </button>
         </template>
         <ui-popover v-if="instantiableWidgets.length">
           <template #target>
-            <button class="rounded text-gray-600 px-2 py-1 leading-none"><i class="fas fa-ellipsis-h"></i></button>
+            <button :class="$style.widgetBtn"><i class="fas fa-ellipsis"></i></button>
           </template>
           <template #content>
-            <div class="flex flex-col justify-center text-base">
-              <div class="text-gray-600 text-sm px-1 select-none whitespace-nowrap">{{ t(':add') }}</div>
+            <div class="flex flex-col justify-center">
+              <div class="el-hint px-2 py-1 select-none whitespace-nowrap">{{ t(':add') }}</div>
               <button v-for="spec in instantiableWidgets" :key="spec.type"
-                class="text-left hover:bg-gray-400 rounded px-1 whitespace-nowrap"
+                :class="$style.menuItem"
                 @click="createOfType(spec.type)">{{ t(spec.trNameKey ?? spec.type) }}</button>
             </div>
           </template>
         </ui-popover>
       </div>
-      <div v-if="isEditing" class="text-gray-100 px-2 pb-1 whitespace-nowrap">
+      <div v-if="isEditing" class="px-2.5 pb-2 whitespace-nowrap">
         <ui-toggle v-model="config.alwaysShow">{{ t(':always_show') }}</ui-toggle>
       </div>
-      <div v-else class="px-1 pb-1">
-        <textarea class="px-2 py-1.5 bg-gray-700 rounded resize-none block"
+      <div v-else class="px-1.5 pb-1.5">
+        <textarea class="el-input resize-none block w-full" :class="$style.paste"
           rows="1" spellcheck="false"
           :placeholder="t(':price_check')" @input="handleItemPaste"></textarea>
       </div>
@@ -136,3 +136,50 @@ export default defineComponent({
   }
 })
 </script>
+
+<style lang="postcss" module>
+.widgetBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: var(--el-radius-control);
+  border: 1px solid transparent;
+  color: var(--el-text-2);
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  transition: background-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease), border-color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    background: var(--el-bg-raised);
+    border-color: var(--el-border);
+    color: var(--el-text);
+  }
+
+  &.active {
+    background: var(--el-accent-soft);
+    border-color: rgba(226, 184, 102, 0.3);
+    color: var(--el-accent);
+  }
+}
+
+.menuItem {
+  text-align: left;
+  white-space: nowrap;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--el-radius-chip);
+  color: var(--el-text);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.paste {
+  min-width: 14rem;
+  line-height: 1.25rem;
+}
+</style>

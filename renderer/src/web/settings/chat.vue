@@ -1,16 +1,18 @@
 <template>
-  <div class="max-w-md p-2">
-    <div class="flex flex-col gap-y-4 mb-4">
-      <div class="flex flex-col gap-y-1" v-for="(command, idx) in commands" :key="idx">
-        <input v-model.trim="command.text" class="rounded bg-gray-900 px-1 block w-full font-poe" />
-        <div class="flex gap-x-2">
-          <ui-toggle v-model="command.send" class="ml-1">{{ t('settings.chat_cmd_send') }}</ui-toggle>
-          <button @click="removeCommand(idx)" class="ml-auto text-gray-500">{{ t('Remove') }}</button>
+  <div class="el-page">
+    <div class="flex flex-col gap-3">
+      <div class="el-group !gap-2" v-for="(command, idx) in commands" :key="idx">
+        <input v-model.trim="command.text" class="el-input w-full" placeholder="/command" />
+        <div class="flex items-center gap-x-2">
+          <ui-toggle v-model="command.send">{{ t('settings.chat_cmd_send') }}</ui-toggle>
+          <button @click="removeCommand(idx)" class="el-btn el-btn--ghost el-btn--danger ml-auto"><i class="fas fa-trash-can text-xs"></i> {{ t('Remove') }}</button>
           <hotkey-input v-model="command.hotkey" class="w-48" />
         </div>
       </div>
     </div>
-    <button @click="addComand" class="bg-gray-900 rounded flex items-baseline px-2 py-1 leading-none"><i class="fas fa-plus mr-1"></i> {{ t('settings.chat_cmd_add') }}</button>
+    <div>
+      <button @click="addComand" class="el-btn"><i class="fas fa-plus text-xs text-el-text-2"></i> {{ t('settings.chat_cmd_add') }}</button>
+    </div>
   </div>
 </template>
 

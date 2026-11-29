@@ -1,15 +1,15 @@
 <template>
-  <div class="max-w-md p-2">
-    <div class="mb-2 bg-gray-700 rounded px-2 py-1 leading-none">
-      <i class="fas fa-info-circle"></i> {{ t('settings.clear_hotkey') }}
+  <div class="el-page">
+    <div class="el-notice">
+      <i class="fas fa-circle-info"></i> <span>{{ t('settings.clear_hotkey') }}</span>
     </div>
-    <div class="flex flex-col gap-4 mb-8">
+    <div class="flex flex-col gap-3">
       <HotkeysGeneric :hotkeys="hotkeys" />
     </div>
-    <div class="mb-8 flex">
+    <div class="flex items-center pt-3 border-t">
       <label class="flex-1">{{ t('settings.stash_scroll') }}</label>
       <div class="flex gap-x-4">
-        <ui-radio v-model="stashScroll" :value="true" class="font-poe">Ctrl + MouseWheel</ui-radio>
+        <ui-radio v-model="stashScroll" :value="true"><span class="el-kbd">Ctrl + MouseWheel</span></ui-radio>
         <ui-radio v-model="stashScroll" :value="false">{{ t('Disabled') }}</ui-radio>
       </div>
     </div>

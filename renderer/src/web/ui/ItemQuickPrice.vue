@@ -1,18 +1,18 @@
 <template>
-  <div class="flex items-center gap-x-1">
+  <div class="flex items-center gap-x-1 tabular">
     <slot name="item">
       <div class="flex items-center justify-center shrink-0" :class="imgSize">
         <img :src="itemImg" class="max-w-full max-h-full overflow-hidden">
       </div>
     </slot>
-    <i class="fas fa-arrow-right text-gray-600 px-1 text-sm"></i>
-    <div class="whitespace-nowrap overflow-hidden">
-      <span v-if="approx && !isRange" class="text-gray-600 font-sans">~ </span>
+    <i class="fas fa-arrow-right px-1" :class="$style.arrow"></i>
+    <div class="whitespace-nowrap overflow-hidden" :class="$style.value">
+      <span v-if="approx && !isRange" :class="$style.muted">~ </span>
       <span :class="{ [$style.golden]: isValuable, 'px-1': (minText === '?') }">{{ minText }}</span>
-      <span v-if="isRange" class="text-gray-600 font-sans"> ~ </span>
+      <span v-if="isRange" :class="$style.muted"> ~ </span>
       <span v-if="isRange" :class="{ [$style.golden]: isValuable }">{{ maxText }}</span>
-      <span v-if="!currencyText" class="font-sans" :class="{ [$style.golden]: isValuable }"> ×</span>
-      <span v-else-if="price" :class="{ [$style.golden]: isValuable }">&nbsp;{{ price.currency }}</span>
+      <span v-if="!currencyText" :class="[$style.muted, { [$style.golden]: isValuable }]"> ×</span>
+      <span v-else-if="price" :class="[$style.currency, { [$style.golden]: isValuable }]">&nbsp;{{ price.currency }}</span>
     </div>
     <div class="w-8 h-8 flex items-center justify-center shrink-0" v-if="!currencyText">
       <img v-if="isValuable" src="/images/divine.png" class="max-w-full max-h-full">
@@ -83,7 +83,28 @@ export default defineComponent({
 })
 </script>
 
-<style module>
+<style lang="postcss" module>
+.value {
+  font-weight: 600;
+  color: var(--el-text);
+}
+
+.arrow {
+  font-size: 0.6875rem;
+  color: var(--el-text-3);
+}
+
+.muted {
+  color: var(--el-text-3);
+  font-weight: 400;
+}
+
+.currency {
+  font-weight: 400;
+  font-size: 0.85em;
+  color: var(--el-text-2);
+}
+
 .golden {
   color: #e4c29a;
 }

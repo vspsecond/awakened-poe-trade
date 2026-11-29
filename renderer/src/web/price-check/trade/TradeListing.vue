@@ -1,21 +1,22 @@
 <template>
   <div v-if="!error" class="layout-column min-h-0" style="height: auto;">
     <div v-if="item.info.exchangeable" :class="$style.legacyMessage">
-      {{ t(':legacy_bulk_xchg_msg') }}
+      <i class="fas fa-circle-info" />
+      <span>{{ t(':legacy_bulk_xchg_msg') }}</span>
     </div>
-    <div class="mb-2 flex pl-2">
-      <div class="flex items-baseline text-gray-500 mr-2">
-        <span class="mr-1">{{ t(':matched') }}</span>
-        <span v-if="!list" class="text-gray-600">...</span>
-        <span v-else>{{ list.total }}{{ list.inexact ? '+' : '' }}</span>
+    <div class="mb-2 flex items-center gap-x-1">
+      <div :class="$style.matched" class="mr-1">
+        <span>{{ t(':matched') }}</span>
+        <span v-if="!list" class="el-spinner" />
+        <b v-else>{{ list.total }}{{ list.inexact ? '+' : '' }}</b>
       </div>
       <online-filter v-if="list" :filters="filters" api="trade" />
       <div class="flex-1"></div>
       <trade-links v-if="list"
         :get-link="makeTradeLink" />
     </div>
-    <div class="layout-column overflow-y-auto overflow-x-hidden">
-      <table class="table-stripped w-full">
+    <div class="layout-column overflow-y-auto overflow-x-hidden" :class="$style.tableWrap">
+      <table class="table-stripped w-full tabular">
         <thead>
           <tr class="text-left">
             <th :class="$style.tableHeading">
@@ -53,8 +54,8 @@
             </tr>
             <tr v-else :key="result.id">
               <td class="px-2 whitespace-nowrap">
-                <span :class="{ 'line-through': result.priceCurrency === 'exalted' }">{{ result.priceAmount }} {{ result.priceCurrency }}</span>
-                <span v-if="result.listedTimes > 2" class="rounded px-1 text-gray-800 bg-gray-400 ml-1 -mr-2"><span class="font-sans">×</span> {{ result.listedTimes }}</span>
+                <span :class="{ 'line-through': result.priceCurrency === 'exalted' }"><span :class="$style.price">{{ result.priceAmount }}</span><img v-if="result.priceCurrency === 'chaos'" src="/images/chaos.png" :class="$style.currencyImg" :alt="result.priceCurrency"><img v-else-if="result.priceCurrency === 'divine'" src="/images/divine.png" :class="$style.currencyImg" :alt="result.priceCurrency"><img v-else-if="result.priceCurrency === 'exalted'" src="/images/exa.png" :class="$style.currencyImg" :alt="result.priceCurrency"><span v-else :class="$style.currencyText">{{ result.priceCurrency }}</span></span>
+                <span v-if="result.listedTimes > 2" :class="$style.badge" class="ml-1 -mr-2">× {{ result.listedTimes }}</span>
                 <span v-else-if="!result.hasFee" :class="$style.stashListing">
                   <img :class="$style.stashIcon" src="/images/stash.png">
                   <i v-if="!result.hasNote" class="fas fa-question" />
@@ -63,18 +64,18 @@
               <td v-if="item.stackSize" class="px-2 text-right">{{ result.stackSize }}</td>
               <td v-if="filters.itemLevel" class="px-2 whitespace-nowrap text-right">{{ result.itemLevel }}</td>
               <td v-if="item.category === 'Gem'" class="pl-2 whitespace-nowrap">{{ result.level }}</td>
-              <td v-if="filters.quality || item.category === 'Gem'" class="px-2 whitespace-nowrap text-blue-400 text-right">{{ result.quality }}</td>
+              <td v-if="filters.quality || item.category === 'Gem'" class="px-2 whitespace-nowrap text-blue-300 text-right">{{ result.quality }}</td>
               <td v-if="item.info.refName === `Facetor's Lens`" class="px-2 text-right">{{ result.storedExperience }}</td>
               <td class="pr-2 pl-4 whitespace-nowrap">
                 <div class="inline-flex items-center">
                   <div :class="[$style.accountStatus, $style[result.accountStatus]]"></div>
-                  <div class="ml-1 font-sans text-xs">{{ result.relativeDate }}</div>
+                  <div class="ml-1.5" :class="$style.date">{{ result.relativeDate }}</div>
                 </div>
-                <span v-if="!showSeller && result.isMine" class="rounded px-1 text-gray-800 bg-gray-400 ml-1">{{ t('You') }}</span>
+                <span v-if="!showSeller && result.isMine" :class="[$style.badge, $style.badgeYou]" class="ml-1">{{ t('You') }}</span>
               </td>
               <td v-if="showSeller" class="px-2 whitespace-nowrap">
-                <span v-if="result.isMine" class="rounded px-1 text-gray-800 bg-gray-400">{{ t('You') }}</span>
-                <span v-else class="font-sans text-xs">{{ showSeller === 'ign' ? result.ign : result.accountName }}</span>
+                <span v-if="result.isMine" :class="[$style.badge, $style.badgeYou]">{{ t('You') }}</span>
+                <span v-else :class="$style.date">{{ showSeller === 'ign' ? result.ign : result.accountName }}</span>
               </td>
             </tr>
           </template>
@@ -87,7 +88,7 @@
     <p v-if="error.includes('JSON')">{{ t('app.leagues_failed_help') }}</p>
     <p v-else>Error: {{ error }}</p>
     <template #actions>
-      <button class="btn" @click="execSearch">{{ t('Retry') }}</button>
+      <button class="el-btn el-btn--primary" @click="execSearch">{{ t('Retry') }}</button>
       <button class="btn" @click="openTradeLink">{{ t('Browser') }}</button>
     </template>
   </ui-error-box>
@@ -262,25 +263,115 @@ export default defineComponent({
 </script>
 
 <style lang="postcss" module>
+.tableWrap {
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+}
+
 .tableHeading {
   @apply sticky top-0;
-  @apply bg-gray-800;
   @apply p-0 m-0;
+  z-index: 1;
+  background: var(--el-bg-solid);
   white-space: nowrap;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--el-text-3);
 
   & > div {
-    @apply border-b border-gray-700;
+    line-height: 1.75rem;
+    border-bottom: 1px solid var(--el-border);
   }
+}
+
+.price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text);
+}
+
+.currencyImg {
+  display: inline-block;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: -0.375rem 0 -0.3125rem 0.125rem;
+  vertical-align: baseline;
+}
+
+.currencyText {
+  margin-left: 0.25rem;
+  color: var(--el-text-2);
+  font-size: 0.8125rem;
 }
 
 .accountStatus {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 100%;
+  flex-shrink: 0;
+  background: var(--el-positive);
+  box-shadow: 0 0 4px rgba(74, 222, 128, 0.6);
 
-  /* &.online {} */
-  &.offline { @apply bg-red-600; }
-  &.afk { @apply bg-orange-500; }
+  &.offline { background: var(--el-negative); box-shadow: none; }
+  &.afk { background: var(--el-warning); box-shadow: none; }
+}
+
+.date {
+  color: var(--el-text-2);
+  font-size: 0.75rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.3125rem;
+  border-radius: var(--el-radius-chip);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--el-text-2);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.badgeYou {
+  background: var(--el-accent-soft);
+  color: var(--el-accent);
+}
+
+.matched {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--el-text-2);
+
+  & > b {
+    color: var(--el-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.legacyMessage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--el-radius-control);
+  background: var(--el-accent-soft);
+  border: 1px solid rgba(226, 184, 102, 0.25);
+  color: var(--el-text);
+  text-wrap-style: balance;
+  text-align: center;
+
+  & > i {
+    color: var(--el-accent);
+  }
 }
 
 .stashListing {
@@ -294,6 +385,7 @@ export default defineComponent({
     left: 0;
     right: 0;
     text-align: center;
+    color: var(--el-text-2);
     text-shadow: 1px 1px 1px black;
   }
 }
@@ -304,12 +396,5 @@ export default defineComponent({
   max-width: none;
   height: 1.25rem;
   vertical-align: bottom;
-}
-
-.legacyMessage {
-  @apply rounded p-2 mb-3;
-  @apply border border-gray-600 bg-gray-700;
-  text-wrap-style: balance;
-  text-align: center;
 }
 </style>

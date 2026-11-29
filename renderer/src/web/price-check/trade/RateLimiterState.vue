@@ -1,11 +1,10 @@
 <template>
   <button :class="[$style.button, { [$style.limited]: isLimited }]"
-    @click="showRateLimitState = !showRateLimitState" v-bind="$attrs">Rate limiting</button>
+    @click="showRateLimitState = !showRateLimitState" v-bind="$attrs"><i class="fas fa-gauge-high" /> Rate limiting</button>
   <div v-if="showRateLimitState"
-    class="font-sans p-4 bg-gray-800 text-gray-400 mb-8 border border-gray-900 absolute bottom-0"
-    style="border-width: 0.25rem;" v-bind="$attrs">
+    class="el-menu p-3 text-el-text-2 text-xs mb-10 ml-6 absolute bottom-0 flex flex-col gap-2 tabular" v-bind="$attrs">
     <div v-for="limit in limits" :key="limit.policy">
-      <div :class="{ 'text-red-400': limit.hasQueue }">Policy: {{ limit.policy }}</div>
+      <div class="font-semibold text-el-text" :class="{ '!text-warning': limit.hasQueue }">Policy: {{ limit.policy }}</div>
       <div>
         <div v-for="(rule, idx) in limit.rules" :key="idx">
           <span>{{ rule.active }} / {{ rule.max }} over {{ rule.window }}s</span>
@@ -68,21 +67,37 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .button {
-  @apply mx-6 px-4;
-  @apply bg-gray-900 text-gray-600;
-  @apply rounded-t;
-  @apply leading-6;
+  @apply mx-6;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--el-radius-control) var(--el-radius-control) 0 0;
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  border-bottom: none;
+  color: var(--el-text-3);
+  font-size: 0.75rem;
+  box-shadow: var(--el-highlight);
   position: absolute;
   bottom: 0;
+  transition: color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    color: var(--el-text);
+  }
 }
 
 .limited {
-  @apply bg-red-700 text-red-200;
+  background: rgba(60, 46, 12, 0.95);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: var(--el-warning);
 
   /* Animate.css */
   :global {
     animation: shakeX;
-    animation-duration: 1s;
+    animation-duration: 0.6s;
   }
 }
 </style>

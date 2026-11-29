@@ -1,12 +1,13 @@
 <template>
   <transition
-    enter-active-class="animate__animated animate__fadeIn"
-    leave-active-class="animate__animated animate__backOutDown">
+    :enter-active-class="$style.enter"
+    :leave-active-class="$style.leave">
     <div :class="$style.widget" v-if="show">
       <div :class="$style.box">
-        <div class="py-2 px-4">
-          <div class="text-base">PoE Trade Lite</div>
-          <p>{{ t('app_is_ready') }}</p>
+        <span class="el-lens el-lens--lg" :class="$style.mark" />
+        <div>
+          <div class="text-base font-semibold">Exile Lens</div>
+          <p class="text-el-text-2">{{ t('app_is_ready') }}</p>
         </div>
       </div>
     </div>
@@ -38,27 +39,31 @@ Host.onEvent('MAIN->OVERLAY::overlay-attached', () => {
   width: 100%;
   justify-content: center;
   bottom: 20%;
+  pointer-events: none;
 }
 
 .box {
-  position: relative;
   display: flex;
-  @apply bg-gray-800;
-  @apply text-gray-100;
-  @apply rounded;
-  box-shadow: 0px 0px 1px 2px rgb(255 255 255 / 20%);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem 0.75rem 0.875rem;
+  background: var(--el-bg);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  color: var(--el-text);
 }
 
-.box::before {
-  position: absolute;
-  content: '';
-  background: url('/images/TransferOrb.png') no-repeat top right/contain;
-  right: 100%;
-  width: 100%;
-  height: 100%;
-  max-width: 78px;
-  @apply mr-2;
-  pointer-events: none;
-  filter: drop-shadow(2px 4px 6px #000);
+.mark {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.enter {
+  animation: el-pop-in 160ms var(--el-ease) both;
+}
+
+.leave {
+  animation: el-fade-in 160ms var(--el-ease) reverse both;
 }
 </style>

@@ -55,7 +55,7 @@ const gems = computed(() => {
   top: calc(50% - theme('height[0.5]') / 2);
   left: theme('width.1');
   right: theme('width.1');
-  background: theme('colors.gray.700');
+  background: var(--el-border-strong);
 }
 
 .skill, .support {
@@ -77,7 +77,7 @@ const gems = computed(() => {
   position: relative;
 
   &.sixlink {
-    background: theme('colors.yellow.500');
+    background: var(--el-accent);
   }
 
   &.sixlink::after {
@@ -98,7 +98,7 @@ const gems = computed(() => {
   background: theme('colors.gray.700');
 
   &.tier3 {
-    background: theme('colors.yellow.500');
+    background: var(--el-accent);
   }
 
   &.gilded {

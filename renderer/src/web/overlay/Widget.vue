@@ -1,6 +1,6 @@
 <template>
   <div @mousedown="handleMouseDown">
-    <div :class="[$style.widget, { 'opacity-75': isMoving }]" :style="widgetPosition">
+    <div :class="[$style.widget, { [$style.moving]: isMoving }]" :style="widgetPosition">
       <slot :isEditing="isEditing" :isMoving="isMoving" />
       <div class="absolute px-1" :style="actionsPosition" style="background: rgba(0,0,0,0.01);">
         <div :class="$style.actionsPanel">
@@ -261,40 +261,60 @@ export default defineComponent({
       display: none;
     }
   }
+
+  &.moving {
+    opacity: 0.8;
+  }
 }
 
 .actionsPanel {
-  @apply py-1;
-  color: #fff;
-  background: rgba(0,0,0, 0.4);
   display: flex;
   flex-direction: column;
-  @apply rounded;
+  gap: 1px;
+  padding: 0.25rem;
+  margin: 0 0.125rem;
+  color: var(--el-text);
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-menu);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  font-size: 0.8125rem;
 }
 
 .action {
-  @apply px-1;
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  border-radius: var(--el-radius-chip);
   text-align: left;
   white-space: nowrap;
+  color: var(--el-text-2);
+  transition: background-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease);
 
   &:hover {
-    background: rgba(255,255,255, 0.15);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--el-text);
   }
 
   &.active {
-    background: rgba(0,0,0, 0.6);
+    background: var(--el-accent-soft);
+    color: var(--el-accent);
   }
 
   &.removable {
-    background: linear-gradient(to left, transparent 50%, theme('colors.red.600') 50%);
+    background: linear-gradient(to left, transparent 50%, rgba(248, 113, 113, 0.55) 50%);
     background-size: 250% 100%;
     background-position: right bottom;
+
+    &:hover {
+      color: var(--el-negative);
+    }
   }
 
   &.removing {
     background-size: 200% 100%;
     transition: background-position 1s ease-out;
     background-position: left bottom;
+    color: var(--el-text);
   }
 }
 
@@ -304,25 +324,27 @@ export default defineComponent({
   /* left: max(0%, min(calc(x% - (1rem/2)), calc(100% - 1rem))); */
   width: 1rem;
   height: 1rem;
-  border: 0.25rem solid rgba(0, 0, 0, 0.6);
-  background: rgba(0,0,0,0.2);
+  border-radius: 999px;
+  border: 2px solid var(--el-accent);
+  background: rgba(12, 14, 18, 0.7);
   cursor: move;
   user-select: none;
 
   &.active {
     position: fixed;
+    background: var(--el-accent);
     border-color: #fff;
-    box-shadow: 0 1px 3px 0 rgb(0, 0, 0),
-                0 1px 2px 0 rgb(0, 0, 0);
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.5);
   }
 }
 </style>
 
 <style lang="postcss">
 .widget-default-style {
-  @apply rounded;
-  @apply bg-gray-900;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.75),
-              0 1px 2px 0 rgba(0, 0, 0, 0.75);
+  background: var(--el-bg);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  color: var(--el-text);
 }
 </style>

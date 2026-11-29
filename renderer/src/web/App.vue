@@ -1,5 +1,5 @@
 <template>
-  <div id="app" class="text-sm font-poe-sc">
+  <div id="app" class="text-sm font-sans">
     <OverlayWindow />
   </div>
 </template>
@@ -12,12 +12,20 @@ import OverlayWindow from './overlay/OverlayWindow.vue'
 @import url('@fortawesome/fontawesome-free/css/all.min.css');
 @import url('animate.css/animate.css');
 @import url('../assets/font.css');
+@import url('../assets/theme.css');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-.table-stripped tbody tr:nth-child(odd) {
-  background: #353f52;
+/* data tables: zebra off, hairline dividers, raised hover */
+.table-stripped tbody tr {
+  height: 1.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background-color var(--el-dur) var(--el-ease);
+}
+
+.table-stripped tbody tr:hover {
+  background: var(--el-bg-raised);
 }
 
 #app {
@@ -28,7 +36,7 @@ import OverlayWindow from './overlay/OverlayWindow.vue'
   overflow: hidden;
   justify-content: space-between;
 
-  :focus {
+  :focus:not(:focus-visible) {
     outline: 0;
   }
 }
@@ -39,33 +47,9 @@ import OverlayWindow from './overlay/OverlayWindow.vue'
   height: 100%;
 }
 
-::-webkit-scrollbar {
-  width: 0.875rem;
-}
-
-::-webkit-scrollbar-track {
-  -webkit-box-shadow: inset 0 0 0.375rem rgba(0,0,0,0.3);
-}
-
-::-webkit-scrollbar-thumb {
-  -webkit-box-shadow: inset 0 0 0.375rem rgba(0,0,0,0.5);
-}
-
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button {
   -webkit-appearance: none;
-}
-
-.btn {
-  @apply bg-gray-700;
-  @apply px-2 py-1;
-  @apply text-gray-400;
-  @apply leading-none;
-  @apply rounded;
-}
-
-.btn-icon {
-  @apply text-xs text-gray-600;
 }
 
 @keyframes ring {

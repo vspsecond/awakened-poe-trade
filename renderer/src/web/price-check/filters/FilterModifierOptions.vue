@@ -46,25 +46,32 @@ function handleOptionClick (e: MouseEvent, value: number) {
 }
 
 .rollOption {
-  background: theme('colors.gray.700');
-  color: theme('colors.gray.400');
+  background: var(--el-bg-raised);
+  color: var(--el-text-2);
   padding: 0 theme('spacing.2');
-  border: 1px solid transparent;
+  border: 1px solid var(--el-border);
   min-width: theme('width.10');
   text-align: center;
   white-space: nowrap;
   line-height: 1.125rem;
-  border-radius: theme('borderRadius.DEFAULT');
+  border-radius: var(--el-radius-chip);
+  transition: border-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    border-color: var(--el-border-strong);
+    color: var(--el-text);
+  }
 
   .alwaysChecked > &.checked {
     border-style: dashed;
-    border-color: theme('colors.gray.500');
+    border-color: var(--el-accent-line);
   }
 
   .filterChecked > &.checked {
     border-style: solid;
-    color: theme('colors.gray.300');
-    border-color: theme('colors.gray.500');
+    color: var(--el-accent);
+    background: var(--el-accent-soft);
+    border-color: var(--el-accent-line);
   }
 }
 </style>

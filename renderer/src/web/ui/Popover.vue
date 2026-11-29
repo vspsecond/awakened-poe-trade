@@ -85,11 +85,30 @@ export default defineComponent({
 </script>
 
 <style lang="postcss">
-.tippy-box {
-  @apply rounded;
+.tippy-box[data-theme~='light'] {
+  background: var(--el-bg-raised-solid);
+  color: var(--el-text);
+  border: 1px solid var(--el-border-strong);
+  border-radius: var(--el-radius-menu);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.tippy-box[data-theme~='light'] > .tippy-arrow {
+  color: var(--el-bg-raised-solid);
+}
+
+.tippy-box[data-theme~='light'][data-placement^='top'] > .tippy-arrow::before { border-top-color: var(--el-bg-raised-solid); }
+.tippy-box[data-theme~='light'][data-placement^='bottom'] > .tippy-arrow::before { border-bottom-color: var(--el-bg-raised-solid); }
+.tippy-box[data-theme~='light'][data-placement^='left'] > .tippy-arrow::before { border-left-color: var(--el-bg-raised-solid); }
+.tippy-box[data-theme~='light'][data-placement^='right'] > .tippy-arrow::before { border-right-color: var(--el-bg-raised-solid); }
+
+.tippy-box[data-animation=fade][data-state=hidden] {
+  opacity: 0;
 }
 
 .tippy-content {
-  @apply p-1;
+  padding: 0.375rem;
 }
 </style>

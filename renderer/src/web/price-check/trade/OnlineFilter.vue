@@ -1,13 +1,13 @@
 <template>
   <ui-popover :delay="[80, null]" placement="bottom-start" boundary="#price-window">
     <template #target>
-      <button class="rounded mr-1 px-2 truncate" :class="showWarning() ? 'text-orange-500' : 'text-gray-500'">
-        <span><i class="fas fa-history"></i> {{ t(popoverLabelId()) }}</span>
+      <button class="el-btn el-btn--ghost truncate" :class="showWarning() ? '!text-warning' : ''">
+        <span><i class="fas fa-clock-rotate-left text-xs mr-0.5"></i> {{ t(popoverLabelId()) }}</span>
         <span v-if="showLeagueName()">, {{ filters.trade.league }}</span>
       </button>
     </template>
     <template #content>
-      <online-filter-core class="p-2 bg-gray-800 text-gray-400"
+      <online-filter-core class="p-2 text-el-text-2"
         :filters="filters.trade"
         :api="api" />
     </template>

@@ -3,24 +3,26 @@
   <div :class="$style.window" class="grow layout-column">
     <AppTitleBar @close="cancel" :title="t('settings.title')" />
     <div class="flex grow min-h-0">
-      <div class="pl-2 pt-2 bg-gray-900 flex flex-col gap-1" style="min-width: 10rem;">
+      <nav :class="$style.sidebar">
         <template v-for="item of menuItems">
           <button v-if="item.type === 'menu-item'"
-            @click="item.select" :class="[$style['menu-item'], { [$style['active']]: item.isSelected }]">{{ item.name }}</button>
-          <div v-else
-            class="border-b mx-2 border-gray-800" />
+            @click="item.select" :class="[$style['menu-item'], { [$style['active']]: item.isSelected }]">
+            <i class="fas fa-fw" :class="item.icon" />
+            <span class="truncate">{{ item.name }}</span>
+          </button>
+          <div v-else :class="$style.separator" />
         </template>
         <button v-if="menuItems.length >= 4"
-          :class="$style['quit-btn']" @click="quit">{{ t('app.quit') }}</button>
-      </div>
-      <div class="text-gray-100 grow layout-column bg-gray-900">
-        <div class="grow overflow-y-auto bg-gray-800 rounded-tl">
+          :class="$style['quit-btn']" @click="quit"><i class="fas fa-fw fa-power-off" /> {{ t('app.quit') }}</button>
+      </nav>
+      <div class="grow layout-column min-w-0">
+        <div class="grow overflow-y-auto" :class="$style.content">
           <component v-if="configClone"
             :is="selectedComponent" :config="configClone" :configWidget="configWidget" />
         </div>
-        <div class="border-t bg-gray-900 border-gray-600 p-2 flex justify-end gap-x-2">
-          <button @click="save" class="px-3 bg-gray-800 rounded">{{ t('Save') }}</button>
-          <button @click="cancel" class="px-3">{{ t('Cancel') }}</button>
+        <div :class="$style.footer">
+          <button @click="cancel" class="el-btn el-btn--ghost el-btn--lg">{{ t('Cancel') }}</button>
+          <button @click="save" class="el-btn el-btn--primary el-btn--lg" style="min-width: 5.5rem;">{{ t('Save') }}</button>
         </div>
       </div>
     </div>
@@ -41,6 +43,15 @@ import SettingsGeneral from './general.vue'
 import SettingsAbout from './about.vue'
 import SettingsPricecheck from '../price-check/settings-price-check.vue'
 import SettingsDebug from './debug.vue'
+
+const MENU_ICONS: Record<string, string> = {
+  'settings.hotkeys': 'fa-keyboard',
+  'settings.chat': 'fa-comment-dots',
+  'settings.general': 'fa-sliders',
+  'price_check.name': 'fa-coins',
+  'settings.debug': 'fa-bug',
+  'settings.about': 'fa-circle-info'
+}
 
 function quit () {
   Host.sendEvent({
@@ -112,6 +123,7 @@ export default defineComponent({
       menuByType(configWidget.value?.wmType)
         .map(group => group.map(component => ({
           name: t(component.name!),
+          icon: MENU_ICONS[component.name!] ?? 'fa-circle',
           select () { selectedComponent.value = component },
           isSelected: (selectedComponent.value === component),
           type: 'menu-item' as const
@@ -168,44 +180,95 @@ function flatJoin<T, J> (arr: T[][], joinEl: () => J) {
 .window {
   position: absolute;
   top: 0; bottom: 0; left: 0; right: 0;
-  margin: 0 auto;
+  margin: 1.5rem auto 0;
   max-width: 50rem;
   max-height: 38rem;
   overflow: hidden;
-  @apply bg-gray-800;
-  @apply rounded-b;
-  &:global {
-    animation-name: slideInDown;
-    animation-duration: 1s;
-  }
+  background: var(--el-bg);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  color: var(--el-text);
+  animation: el-pop-in 160ms var(--el-ease) both;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 11rem;
+  padding: 0.5rem;
+  border-right: 1px solid var(--el-border);
+  background: rgba(0, 0, 0, 0.18);
 }
 
 .menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2rem;
+  padding: 0 0.625rem;
+  border-radius: var(--el-radius-control);
   text-align: left;
-  @apply p-2;
-  line-height: 1;
-  @apply text-gray-600;
-  @apply rounded-l;
+  color: var(--el-text-2);
+  transition: background-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease);
+
+  & > i {
+    color: var(--el-text-3);
+    font-size: 0.8125rem;
+    transition: color var(--el-dur) var(--el-ease);
+  }
 
   &:hover {
-    @apply text-gray-100;
+    background: var(--el-bg-hover);
+    color: var(--el-text);
   }
 
   &.active {
-    @apply text-gray-400;
-    @apply bg-gray-800;
+    background: var(--el-bg-raised);
+    color: var(--el-accent);
+    box-shadow: var(--el-highlight);
+
+    & > i {
+      color: var(--el-accent);
+    }
   }
+}
+
+.separator {
+  height: 1px;
+  margin: 0.375rem 0.625rem;
+  background: var(--el-border);
 }
 
 .quit-btn {
-  @apply text-gray-600;
-  @apply border border-gray-800;
-  @apply p-1 mt-2 mr-2 rounded;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2rem;
+  margin-top: auto;
+  padding: 0 0.625rem;
+  border-radius: var(--el-radius-control);
+  color: var(--el-text-3);
+  text-align: left;
+  transition: background-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease);
 
   &:hover {
-    @apply text-red-400;
-    @apply border-red-400;
+    color: var(--el-negative);
+    background: rgba(248, 113, 113, 0.1);
   }
 }
 
+.content {
+  background: transparent;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border-top: 1px solid var(--el-border);
+  background: rgba(0, 0, 0, 0.18);
+}
 </style>

@@ -71,18 +71,25 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .tier-1, .tier-2, .not-tier-1, .merc-gilded {
-  @apply rounded px-1;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: var(--el-radius-chip);
+  font-size: 0.6875rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .tier-1 {
-  @apply bg-yellow-500 text-black;
+  background: var(--el-accent);
+  color: var(--el-accent-ink);
 }
 .tier-2 {
-  @apply border -my-px border-yellow-500 text-yellow-500;
+  margin: -1px 0;
+  border: 1px solid var(--el-accent-line);
+  color: var(--el-accent);
 }
 .not-tier-1 {
-  @apply bg-gray-700 text-black;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--el-text-2);
 }
 .merc-gilded {
   @apply bg-yellow-700 text-yellow-100;

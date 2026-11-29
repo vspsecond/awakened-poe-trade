@@ -8,44 +8,48 @@
     <div v-if="!isBrowserShown" class="layout-column shrink-0"
       style="width: var(--game-panel);">
     </div>
-    <div id="price-window" class="layout-column shrink-0 text-gray-200 pointer-events-auto" style="width: 28.75rem;">
-      <AppTitleBar @close="closePriceCheck" @click="openLeagueSelection" :title="title">
+    <div id="price-window" class="layout-column shrink-0 pointer-events-auto"
+      :class="[$style.window, clickPosition === 'inventory' ? $style.dockRight : $style.dockLeft]"
+      style="width: 28.75rem;">
+      <AppTitleBar @close="closePriceCheck" @click="openLeagueSelection" @settings="openLeagueSelection" :title="title" settings>
         <ui-popover v-if="stableOrbCost" trigger="click" boundary="#price-window">
           <template #target>
-            <button><i class="fas fa-exchange-alt" /> {{ stableOrbCost }}</button>
+            <button title="Divine Orb"><img src="/images/divine.png" :class="$style.rateIcon"> {{ stableOrbCost }} c</button>
           </template>
           <template #content>
-            <item-quick-price class="text-base"
+            <item-quick-price class="text-base px-1 pb-1"
               :price="{ min: stableOrbCost, max: stableOrbCost, currency: 'chaos' }"
               item-img="/images/divine.png"
             />
-            <div v-for="i in 9" :key="i">
-              <div class="pl-1">{{ i / 10 }} div ⇒ {{ Math.round(stableOrbCost * i / 10) }} c</div>
+            <div :class="$style.rateTable">
+              <div v-for="i in 9" :key="i">
+                <span>{{ i / 10 }} div</span>
+                <span>{{ Math.round(stableOrbCost * i / 10) }} c</span>
+              </div>
             </div>
           </template>
         </ui-popover>
-        <i v-else-if="xchgRateLoading()" class="fas fa-dna fa-spin px-2" />
-        <div v-else class="w-8" />
+        <span v-else-if="xchgRateLoading()" class="el-spinner mx-2" />
       </AppTitleBar>
-      <div class="grow layout-column min-h-0 bg-gray-800">
+      <div class="grow layout-column min-h-0">
         <background-info />
         <check-position-circle v-if="showCheckPos"
           :position="checkPosition" style="z-index: -1;" />
         <template v-if="item?.isErr()">
-          <ui-error-box class="m-4">
+          <ui-error-box class="m-3">
             <template #name>{{ t(item.error.name) }}</template>
             <p>{{ t(item.error.message) }}</p>
           </ui-error-box>
-          <pre class="bg-gray-900 rounded m-4 overflow-x-hidden p-2">{{ item.error.rawText }}</pre>
+          <pre :class="$style.rawText">{{ item.error.rawText }}</pre>
         </template>
         <template v-else-if="item?.isOk()">
           <unidentified-resolver :item="item.value" @identify="handleIdentification($event)" />
           <checked-item v-if="isLeagueSelected"
             :item="item.value" :advanced-check="advancedCheck" />
         </template>
-        <div v-if="isBrowserShown" class="bg-gray-900 px-6 py-2 truncate">
+        <div v-if="isBrowserShown" class="px-4 py-2 truncate text-el-text-2 border-t">
           <i18n-t keypath="app.toggle_browser_hint" tag="div">
-            <span class="bg-gray-400 text-gray-900 rounded px-1">{{ overlayKey }}</span>
+            <span class="el-kbd">{{ overlayKey }}</span>
           </i18n-t>
         </div>
       </div>
@@ -212,7 +216,7 @@ export default defineComponent({
     })
 
     const leagues = useLeagues()
-    const title = computed(() => leagues.selectedId.value || 'PoE Trade Lite')
+    const title = computed(() => leagues.selectedId.value || 'Exile Lens')
     const stableOrbCost = computed(() => (xchgRate.value) ? Math.round(xchgRate.value) : null)
     const isBrowserShown = computed(() => props.config.wmFlags.includes('has-browser'))
     const overlayKey = computed(() => AppConfig().overlayKey)
@@ -302,3 +306,60 @@ export default defineComponent({
   }
 })
 </script>
+
+<style lang="postcss" module>
+.window {
+  background: var(--el-bg);
+  color: var(--el-text);
+  box-shadow: var(--el-shadow);
+}
+
+.dockLeft {
+  border-right: 1px solid var(--el-border);
+}
+
+.dockRight {
+  border-left: 1px solid var(--el-border);
+}
+
+.rateIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: -0.25rem -0.125rem;
+}
+
+.rateTable {
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--el-border);
+  font-variant-numeric: tabular-nums;
+
+  & > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.125rem 0.25rem;
+    border-radius: var(--el-radius-chip);
+  }
+
+  & > div:hover {
+    background: var(--el-bg-hover);
+  }
+
+  & > div > span:first-child {
+    color: var(--el-text-2);
+  }
+}
+
+.rawText {
+  margin: 0 0.75rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  overflow-x: hidden;
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
+  font-size: 0.75rem;
+}
+</style>

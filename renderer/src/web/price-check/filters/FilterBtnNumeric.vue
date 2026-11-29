@@ -9,7 +9,7 @@
       :style="{ width: `${1.2 + Math.max(String(inputMin).length, 2)}ch` }"
     >
     <template v-if="'max' in filter">
-      <span>–</span>
+      <span class="text-el-text-3">–</span>
       <input :class="$style.input" step="any" type="number"
         v-model.number="inputMax"
         @focus="inputFocus"
@@ -89,30 +89,45 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .btn {
-  @apply bg-gray-900 rounded;
-  @apply border border-transparent;
-  @apply pr-1;
+  display: flex;
+  align-items: center;
+  height: 1.625rem;
+  padding-right: 0.25rem;
+  border-radius: var(--el-radius-chip);
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
   line-height: 1.25rem;
+  transition: background-color var(--el-dur) var(--el-ease), border-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    border-color: var(--el-border-strong);
+    color: var(--el-text);
+  }
 
   &.active {
-    @apply border-gray-500;
+    background: var(--el-accent-soft);
+    border-color: var(--el-accent-line);
+    color: var(--el-text);
   }
 }
 
 .input {
-  @apply text-center;
-  @apply bg-transparent;
-  @apply text-gray-300;
+  text-align: center;
+  background: transparent;
+  color: var(--el-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-radius: 4px;
   @apply select-all;
 
   &:hover,
   &:focus {
-    @apply bg-gray-700;
-    @apply -my-px border-t border-b border-gray-500;
+    background: rgba(0, 0, 0, 0.35);
   }
 
   &::placeholder {
-    @apply text-gray-400;
+    color: var(--el-text-3);
   }
 
   &:focus { cursor: none; }

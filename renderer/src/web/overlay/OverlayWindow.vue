@@ -13,15 +13,16 @@
         :is="registry.getWidgetComponent(widget.wmType)" />
     </template>
     <pre v-if="showLogs"
-      class="widget-default-style p-4 mx-auto mt-6 overflow-hidden"
+      class="widget-default-style p-3 mx-auto mt-6 overflow-hidden text-xs text-el-text-2"
       style="max-width: 38rem; z-index: 999; position: absolute; left: 0; right: 0;"
     >{{ logs }}</pre>
     <loading-animation />
     <div v-if="showEditingNotification"
-      class="widget-default-style p-6 bg-blue-600 mx-auto text-center text-base mt-6"
+      class="widget-default-style px-6 py-4 mx-auto text-center text-base mt-6 flex items-center justify-center gap-3"
       style="min-width: 30rem; z-index: 998; width: fit-content; position: absolute; left: 0; right: 0;">
-      <i18n-t keypath="reopen_settings">
-        <span class="bg-blue-800 rounded px-1">{{ overlayKey }}</span>
+      <span class="el-lens" />
+      <i18n-t keypath="reopen_settings" tag="span">
+        <span class="el-kbd">{{ overlayKey }}</span>
       </i18n-t>
     </div>
     <!-- <div v-show="!gameFocused && !active">

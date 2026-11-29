@@ -1,18 +1,20 @@
 <template>
   <ui-popover tag-name="div" trigger="click" placement="bottom" boundary="#price-window">
     <template #target>
-      <button class="bg-gray-700 px-2 py-1 text-gray-400 leading-none opacity-50" :class="{ 'rounded-l': option === 'low', 'rounded-r': option === 'high' }"
+      <button class="el-btn !text-el-text-2" :class="{ '!rounded-r-none': option === 'low', '!rounded-none': option === 'fair', '!rounded-l-none': option === 'high' }"
         >{{ option }}</button>
     </template>
     <template #content>
-      <form @submit.prevent="submit" class="w-64 p-2">
+      <form @submit.prevent="submit" class="w-64 p-1 flex flex-col gap-2">
         <div>{{ text }}</div>
         <textarea v-if="option !== 'fair'"
           v-model="feedbackText"
           placeholder="Why do you think so? (Not required)"
-          rows="5" class="w-full bg-gray-700 text-gray-100 p-1"></textarea>
-        <button class="btn" type="submit">Send feedback</button>
-        <span class="ml-2">to poeprices.info</span>
+          rows="5" class="el-input w-full resize-none"></textarea>
+        <div class="flex items-center gap-2">
+          <button class="el-btn el-btn--primary" type="submit">Send feedback</button>
+          <span class="el-hint">to poeprices.info</span>
+        </div>
       </form>
     </template>
   </ui-popover>

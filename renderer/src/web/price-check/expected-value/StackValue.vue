@@ -1,11 +1,11 @@
 <template>
   <div v-if="show"
-    class="p-2 border-dashed border border-gray-600 rounded mt-2">
-    <div class="flex text-gray-400 leading-none">
+    class="el-card px-3 py-2 mt-2 tabular">
+    <div class="flex text-el-text-2 leading-none">
       <div class="w-1/2"
-        >{{ t('trade_result.you_have') }} <span class="font-sans">×</span> {{ value.have.amount }} <i class="fas fa-arrow-right text-gray-600 px-1 text-xs"></i> {{ value.have.price }}</div>
-      <div class="w-1/2 pl-2" v-if="value.oneStack"
-        >{{ t('trade_result.stack') }} <span class="font-sans">×</span> {{ value.oneStack.amount }} <i class="fas fa-arrow-right text-gray-600 px-1 text-xs"></i> {{ value.oneStack.price }}</div>
+        >{{ t('trade_result.you_have') }} × {{ value.have.amount }} <i class="fas fa-arrow-right text-el-text-3 px-1 text-[0.625rem]"></i> <span class="text-el-text font-semibold">{{ value.have.price }}</span></div>
+      <div class="w-1/2 pl-3 border-l" v-if="value.oneStack"
+        >{{ t('trade_result.stack') }} × {{ value.oneStack.amount }} <i class="fas fa-arrow-right text-el-text-3 px-1 text-[0.625rem]"></i> <span class="text-el-text font-semibold">{{ value.oneStack.price }}</span></div>
     </div>
   </div>
 </template>
