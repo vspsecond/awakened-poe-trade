@@ -60,7 +60,7 @@ import PricePrediction from './price-prediction/PricePrediction.vue'
 import StackValue from './expected-value/StackValue.vue'
 import DustValue from './expected-value/DustValue.vue'
 import FilterName from './filters/FilterName.vue'
-import { CATEGORY_TO_TRADE_ID, createTradeRequest } from './trade/pathofexile-trade'
+import { createTradeRequest } from './trade/pathofexile-trade'
 import { AppConfig } from '@/web/Config'
 import { FilterPreset } from './filters/interfaces'
 import { PriceCheckWidget } from '../overlay/interfaces'
@@ -124,21 +124,9 @@ export default defineComponent({
           (props.advancedCheck && !widget.value.lockedInitialSearch)) {
         doSearch.value = false
       } else {
-        doSearch.value = Boolean(
-          (item.rarity === ItemRarity.Unique) ||
-          (presets.value.active === 'filters.preset_bulk') ||
-          (item.mapCompletionReward) ||
-          (item.category === ItemCategory.HeistContract) ||
-          (item.category === ItemCategory.HeistBlueprint) ||
-          (item.category === ItemCategory.SanctumRelic) ||
-          (item.category === ItemCategory.Charm) ||
-          (item.category === ItemCategory.Idol) ||
-          (item.info.refName === 'Viscera') ||
-          (!CATEGORY_TO_TRADE_ID.has(item.category!) &&
-            item.info.refName !== 'Mercenary Warrant') ||
-          (item.isUnidentified) ||
-          (item.isVeiled)
-        )
+        // Exile Lens: always search right away with the preselected filters
+        // (upstream searched only uniques, bulk and a few special items).
+        doSearch.value = true
       }
 
       tradeAPI.value = apiToSatisfySearch(props.item, itemStats.value, itemFilters.value)
