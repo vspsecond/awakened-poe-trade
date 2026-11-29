@@ -123,7 +123,6 @@ export interface MercenaryBuild {
   }>
 }
 
-
 export interface TranslationDict {
   RARITY_NORMAL: string
   RARITY_MAGIC: string
