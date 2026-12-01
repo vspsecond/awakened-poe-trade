@@ -12,10 +12,6 @@
         :id="`widget-${widget.wmId}`"
         :is="registry.getWidgetComponent(widget.wmType)" />
     </template>
-    <pre v-if="showLogs"
-      class="widget-default-style p-3 mx-auto mt-6 overflow-hidden text-xs text-el-text-2"
-      style="max-width: 38rem; z-index: 999; position: absolute; left: 0; right: 0;"
-    >{{ logs }}</pre>
     <loading-animation />
     <div v-if="showEditingNotification"
       class="widget-default-style px-6 py-4 mx-auto text-center text-base mt-6 flex items-center justify-center gap-3"
@@ -296,15 +292,6 @@ export default defineComponent({
       }
     })
 
-    function sliceLastLines (text: string, numLines: number) {
-      let lfIndex = text.length - 1
-      for (let i = 0; i < numLines; i++) {
-        lfIndex = text.lastIndexOf('\n', lfIndex - 1)
-        if (lfIndex === -1) return text
-      }
-      return text.slice(lfIndex + 1)
-    }
-
     const { t } = useI18n()
 
     return {
@@ -315,8 +302,6 @@ export default defineComponent({
       handleBackgroundClick,
       isVisible,
       overlayKey: computed(() => AppConfig().overlayKey),
-      get showLogs () { return !active.value && AppConfig().logKeys },
-      logs: computed(() => sliceLastLines(Host.logs.value, 11)),
       showEditingNotification: computed(() => !active.value && showEditingNotification.value),
       registry
     }

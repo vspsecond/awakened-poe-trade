@@ -107,7 +107,6 @@ export interface Config {
   }>
   gameConfig: string | null
   windowTitle: string
-  logKeys: boolean
   accountName: string
   stashScroll: boolean
   language: 'en' | 'ru' | 'cmn-Hant' | 'ko'
@@ -152,7 +151,6 @@ export const defaultConfig = (): Config => ({
   }],
   gameConfig: null,
   windowTitle: 'Path of Exile',
-  logKeys: false,
   accountName: '',
   stashScroll: true,
   language: 'en',
@@ -199,10 +197,6 @@ function upgradeConfig (_config: Config): Config {
     config.useIntlSite = (config.language === 'cmn-Hant' && config.realm === 'pc-ggg')
 
     config.configVersion = 18
-  }
-
-  if (config.logKeys === undefined) {
-    config.logKeys = false
   }
 
   // Drop widgets of features removed from this build (item check, map check,
@@ -274,7 +268,6 @@ function getConfigForHost (): HostConfig {
     gameConfig: config.gameConfig,
     stashScroll: config.stashScroll,
     overlayKey: config.overlayKey,
-    logKeys: config.logKeys,
     windowTitle: config.windowTitle,
     language: config.language
   }
