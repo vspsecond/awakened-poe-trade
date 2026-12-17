@@ -45,6 +45,8 @@
       v-model="overlayBackgroundClose">{{ t(':overlay_bg_focus_game') }}</ui-checkbox>
     <ui-checkbox
       v-model="showAttachNotification">{{ t(':show_overlay_ready') }}</ui-checkbox>
+    <ui-checkbox
+      v-model="newYearTheme">{{ t(':new_year_theme') }}</ui-checkbox>
     <div class="el-field">
       <div class="el-field__label">{{ t(':window_title') }} <span class="el-chip el-chip--accent ml-1">{{ t('Restart required') }}</span></div>
       <input v-model="windowTitle" class="el-input w-full" />
@@ -94,6 +96,7 @@ export default defineComponent({
       useIntlSite: configModelValue(() => props.config, 'useIntlSite'),
       forcedIntlSite: computed(() => props.config.realm === 'pc-ggg' && props.config.language === 'cmn-Hant'),
       restoreClipboard: configModelValue(() => props.config, 'restoreClipboard'),
+      newYearTheme: configModelValue(() => props.config, 'newYearTheme'),
       showAttachNotification: configModelValue(() => props.config, 'showAttachNotification'),
       windowTitle: configModelValue(() => props.config, 'windowTitle')
     }

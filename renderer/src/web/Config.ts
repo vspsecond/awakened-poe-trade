@@ -4,6 +4,7 @@ import { Host } from '@/web/background/IPC'
 import { HostConfig, ShortcutAction } from '@ipc/types'
 import type * as widget from './overlay/widgets'
 import { registry as widgetRegistry } from './overlay/widget-registry.js'
+import { applyNewYearTheme } from './ui/new-year'
 
 const _config = shallowRef<Config | null>(null)
 let _lastSavedConfig: Config | null = null
@@ -21,6 +22,7 @@ export function AppConfig (type?: string) {
 export function updateConfig (updates: Config) {
   _config.value = deepReactive(JSON.parse(JSON.stringify(updates)))
   document.documentElement.style.fontSize = `${_config.value!.fontSize}px`
+  applyNewYearTheme(_config.value!.newYearTheme)
 }
 
 export function saveConfig (opts?: { isTemporary: boolean }) {
@@ -115,6 +117,7 @@ export interface Config {
   widgets: widget.Widget[]
   fontSize: number
   showAttachNotification: boolean
+  newYearTheme: boolean
 }
 
 export const defaultConfig = (): Config => ({
@@ -157,6 +160,7 @@ export const defaultConfig = (): Config => ({
   realm: 'pc-ggg',
   useIntlSite: false,
   fontSize: 16,
+  newYearTheme: true,
   widgets: widgetRegistry.widgets.reduce<widget.Widget[]>((widgets, { widget }) => {
     const res: widget.Widget[] = []
     if (widget.instances === 'single') {
@@ -224,6 +228,9 @@ function upgradeConfig (_config: Config): Config {
   }
   if (priceCheck.defaultCurrency === undefined) {
     priceCheck.defaultCurrency = null
+  }
+  if (config.newYearTheme === undefined) {
+    config.newYearTheme = true
   }
   /* eslint-enable */
 

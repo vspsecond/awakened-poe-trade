@@ -1,5 +1,5 @@
 <template>
-  <div :class="$style.titlebar">
+  <div class="el-titlebar" :class="$style.titlebar">
     <div :class="$style.brand">
       <span class="el-lens" aria-hidden="true" />
       <span>Exile Lens</span>
