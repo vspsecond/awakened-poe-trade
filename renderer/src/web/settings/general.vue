@@ -26,8 +26,11 @@
         <span class="text-el-text-2">px</span>
       </div>
     </div>
-    <ui-checkbox
-      v-model="restoreClipboard">{{ t(':restore_clipboard') }}</ui-checkbox>
+    <div>
+      <ui-checkbox
+        v-model="restoreClipboard">{{ t(':restore_clipboard') }}</ui-checkbox>
+      <div class="el-hint mt-1 ml-[22px]">{{ t(':restore_clipboard_hint') }}</div>
+    </div>
     <div class="el-field">
       <div class="el-field__label">{{ t(':poe_cfg_file') }}</div>
       <input v-model.trim="gameConfig"
@@ -48,7 +51,7 @@
     <ui-checkbox
       v-model="newYearTheme">{{ t(':new_year_theme') }}</ui-checkbox>
     <div class="el-field">
-      <div class="el-field__label">{{ t(':window_title') }} <span class="el-chip el-chip--accent ml-1">{{ t('Restart required') }}</span></div>
+      <div class="el-field__label">{{ t(':window_title') }}</div>
       <input v-model="windowTitle" class="el-input w-full" />
     </div>
   </div>

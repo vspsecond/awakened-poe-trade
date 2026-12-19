@@ -12,13 +12,17 @@
       <slot />
     </div>
     <button v-if="settings" @click.stop="emit('settings')" tabindex="-1"
-      :class="$style.iconBtn" title="Settings"><i class="fas fa-gear"></i></button>
+      :class="$style.iconBtn" :title="t('settings.title')" :aria-label="t('settings.title')"><i class="fas fa-gear"></i></button>
     <button @click.stop="emit('close')" tabindex="-1"
-      :class="[$style.iconBtn, $style.close]" title="Close"><i class="fas fa-xmark"></i></button>
+      :class="[$style.iconBtn, $style.close]" :title="t('Close')" :aria-label="t('Close')"><i class="fas fa-xmark"></i></button>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
 defineProps<{
   title?: string
   settings?: boolean

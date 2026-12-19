@@ -93,10 +93,16 @@ export default defineComponent({
     const selectedComponent = shallowRef<Component>(SettingsHotkeys)
 
     const configClone = shallowRef<Config | null>(null)
+    // the language changes at once, also before "Save"
+    let savedLanguage: Config['language'] | undefined
     watch(() => props.config.wmWants, (wmWants) => {
       if (wmWants === 'show') {
         configClone.value = reactive(JSON.parse(JSON.stringify(AppConfig())))
+        savedLanguage = AppConfig().language
       } else {
+        if (savedLanguage && AppConfig().language === configClone.value?.language) {
+          AppConfig().language = savedLanguage
+        }
         configClone.value = null
         if (selectedWmId.value != null) {
           selectedWmId.value = null
@@ -134,11 +140,12 @@ export default defineComponent({
     return {
       t,
       save () {
+        savedLanguage = undefined
         updateConfig(configClone.value!)
+        // saveConfig does nothing while this exclusive widget is shown
+        wm.hide(props.config.wmId)
         saveConfig()
         pushHostConfig()
-
-        wm.hide(props.config.wmId)
       },
       cancel () {
         wm.hide(props.config.wmId)

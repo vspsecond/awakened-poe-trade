@@ -6,6 +6,7 @@
         <template v-for="widget in widgets" :key="widget.wmId">
           <button @click="toggle(widget)"
             :class="[$style.widgetBtn, { [$style.active]: widget.wmWants === 'show' }]"
+            :title="widget.name" :aria-label="widget.name"
           >
             <i v-if="widget.icon" class="fas" :class="widget.icon" />
             <template v-if="widget.title">{{ widget.title }}</template>
@@ -13,7 +14,7 @@
         </template>
         <ui-popover v-if="instantiableWidgets.length">
           <template #target>
-            <button :class="$style.widgetBtn"><i class="fas fa-ellipsis"></i></button>
+            <button :class="$style.widgetBtn" :title="t(':add')" :aria-label="t(':add')"><i class="fas fa-ellipsis"></i></button>
           </template>
           <template #content>
             <div class="flex flex-col justify-center">
@@ -77,6 +78,7 @@ export default defineComponent({
   },
   setup (props) {
     const wm = inject<WidgetManager>('wm')!
+    const { t } = useI18nNs('widget_menu')
 
     const widgets = computed(() => {
       return wm.widgets.value.filter(widget =>
@@ -85,17 +87,18 @@ export default defineComponent({
       ).map((widget) => {
         const regexMatch = widget.wmTitle
           .match(/^(?:\{icon=(?<icon>[^}]+)\}\s*)?(?<title>.*)$/)
+        const spec = registry.widgets.find(({ widget: { type } }) => type === widget.wmType)?.widget
         return {
           wmId: widget.wmId,
           wmWants: widget.wmWants,
+          name: regexMatch?.groups!.title ||
+            t((widget.wmType === 'settings') ? 'settings.title' : (spec?.trNameKey ?? widget.wmType)),
           title: regexMatch?.groups!.title ||
             ((!regexMatch?.groups!.icon) ? `#${widget.wmId}` : undefined),
           icon: regexMatch?.groups!.icon
         }
       })
     })
-
-    const { t } = useI18nNs('widget_menu')
 
     return {
       t,
