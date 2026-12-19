@@ -1,4 +1,5 @@
 {
+  "Close": "Close",
   "please_wait": "Please wait\u2026",
   "choose_file": "Choose File",
   "app_is_ready": "Is ready and running in background",
@@ -325,7 +326,17 @@
     "you_have": "You have",
     "stack": "Stack",
     "legacy_bulk_xchg_msg": "This item is available on the Currency Exchange Market",
-    "market_ratio": "Market Ratio"
+    "market_ratio": "Market Ratio",
+    "site_page": "The trade site sent a web page instead of data. It may be down, in maintenance, or showing a check.",
+    "site_page_next": "Press \"Browser\", complete any check shown there, then press \"Retry\".",
+    "site_status": "The trade site answered with status {0}. It may be down, in maintenance, or asking for a check.",
+    "site_status_next": "Try again later with \"Retry\". If it keeps failing, press \"Browser\" and complete any check shown there.",
+    "site_limit": "The trade site refused the search because of too many requests (status 429).",
+    "site_limit_next": "Wait a while before you search again, then press \"Retry\".",
+    "wait_title": "Search limit reached",
+    "wait_reason": "The trade site limits how many searches can be made.",
+    "wait_countdown": "You can search again in {0} s",
+    "wait_ready": "You can search again now."
   },
   "settings": {
     "title": "Settings",
@@ -353,11 +364,12 @@
     "overlay_bg_focus_game" :"Clicking on the background focuses the game",
     "poe_log_file" :"PoE log file",
     "poe_cfg_file" :"PoE config file",
-    "restore_clipboard" :"Restore clipboard",
+    "restore_clipboard" :"Put back the clipboard after chat commands and stash searches",
     "show_overlay_ready" :"Show a notification when the Overlay detects a PoE window",
     "new_year_theme" :"New Year theme: snow and lights from 1 December to 14 January",
     "debug_hotkeys": "Record all key presses",
-    "use_intl_site": "Force the English version of the site"
+    "use_intl_site": "Force the English version of the site",
+    "restore_clipboard_hint": "A price check always puts it back. With this on, a lagging game can paste your old clipboard into the chat."
   },
   "price_check": {
     "name": "Price check",
@@ -378,5 +390,18 @@
     "show_prediction": "Show price prediction",
     "remember_currency": "Remember the Buyout Currency filter",
     "default_settings": "Search by default with the following settings:"
+  },
+  "notices": {
+    "no_item_text": "No item was copied. Point at an item and press the hotkey again.",
+    "clipboard_busy": "Another program is using the clipboard. Try again.",
+    "hotkey_taken": "The hotkey {0} does not work because another program uses it. Choose another one in the settings, or close that program.",
+    "hotkey_duplicate": "The hotkey {0} is set for more than one action. Give each action its own hotkey in the settings.",
+    "hotkey_reserved": "The hotkey {0} belongs to the game and does not work here. Choose another one in the settings.",
+    "hotkey_invalid": "The hotkey {0} does not work. Choose another one in the settings.",
+    "stash_search_skipped": "The stash search was skipped because the game was not in front. Try again.",
+    "config_not_saved": "Your settings could not be saved. Changes will be lost when Exile Lens closes.",
+    "config_reset": "Your settings could not be read, so Exile Lens started with the defaults. The old file was kept.",
+    "overlay_restarted": "The overlay stopped working and was started again.",
+    "league_changed": "{0} is no longer on the trade site. Prices are now for {1}."
   }
 }

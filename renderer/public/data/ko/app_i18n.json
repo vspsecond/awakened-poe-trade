@@ -1,4 +1,5 @@
 {
+  "Close": "닫기",
   "please_wait": "잠시만 기다려주세요\u2026",
   "choose_file": "파일을 선택해주세요",
   "app_is_ready": "가 준비되었고 실행 중입니다.",
@@ -297,7 +298,17 @@
     "getting_price_from": "from poe.ninja \u2026",
     "you_have": "가진 갯수",
     "stack": "스택",
-    "market_ratio": "시장 비율"
+    "market_ratio": "시장 비율",
+    "site_page": "거래소가 데이터 대신 웹 페이지를 보냈습니다. 거래소가 중단되었거나 점검 중이거나 확인 절차를 표시하고 있을 수 있습니다.",
+    "site_page_next": "\"Browser\"를 누르고 표시된 확인 절차를 마친 뒤 \"Retry\"를 눌러주세요.",
+    "site_status": "거래소가 상태 {0}(으)로 응답했습니다. 거래소가 중단되었거나 점검 중이거나 확인 절차를 요구하고 있을 수 있습니다.",
+    "site_status_next": "잠시 후 \"Retry\"로 다시 시도해주세요. 계속 실패하면 \"Browser\"를 누르고 표시된 확인 절차를 마쳐주세요.",
+    "site_limit": "요청이 너무 많아 거래소가 검색을 거부했습니다(상태 429).",
+    "site_limit_next": "잠시 기다린 뒤 \"Retry\"를 눌러주세요.",
+    "wait_title": "검색 제한에 도달했습니다",
+    "wait_reason": "거래소는 검색 횟수를 제한합니다.",
+    "wait_countdown": "{0}초 후 다시 검색할 수 있습니다",
+    "wait_ready": "다시 검색할 수 있습니다."
   },
   "settings": {
     "title": "세팅",
@@ -325,10 +336,11 @@
     "overlay_bg_focus_game": "Clicking on the background focuses the game",
     "poe_log_file": "PoE log file",
     "poe_cfg_file": "PoE config file",
-    "restore_clipboard": "Restore clipboard",
+    "restore_clipboard": "채팅 명령과 보관함 검색 후 클립보드 되돌리기",
     "show_overlay_ready": "Show a notification when the Overlay detects a PoE window",
     "new_year_theme": "새해 테마: 12월 1일부터 1월 14일까지 눈과 조명",
-    "debug_hotkeys": "모든 키 스트로크 기록"
+    "debug_hotkeys": "모든 키 스트로크 기록",
+    "restore_clipboard_hint": "시세 확인은 항상 클립보드를 되돌립니다. 이 옵션을 켜면 게임이 느려질 때 이전 클립보드 내용이 채팅에 붙여넣어질 수 있습니다."
   },
   "price_check": {
     "name": "Price check",
@@ -348,5 +360,18 @@
     "select_stock": "Always select \"Stock\" filter",
     "show_prediction": "Show price prediction",
     "remember_currency": "Remember the Buyout Currency filter"
+  },
+  "notices": {
+    "no_item_text": "아이템이 복사되지 않았습니다. 아이템 위에 마우스를 올리고 단축키를 다시 누르세요.",
+    "clipboard_busy": "다른 프로그램이 클립보드를 사용 중입니다. 다시 시도하세요.",
+    "hotkey_taken": "{0} 단축키는 다른 프로그램이 사용 중이라 작동하지 않습니다. 설정에서 다른 단축키를 고르거나 해당 프로그램을 닫으세요.",
+    "hotkey_duplicate": "{0} 단축키가 여러 동작에 지정되어 있습니다. 설정에서 동작마다 다른 단축키를 지정하세요.",
+    "hotkey_reserved": "{0} 키는 게임에서 사용하므로 여기서는 작동하지 않습니다. 설정에서 다른 단축키를 고르세요.",
+    "hotkey_invalid": "{0} 단축키가 작동하지 않습니다. 설정에서 다른 단축키를 고르세요.",
+    "stash_search_skipped": "게임 창이 활성 상태가 아니어서 보관함 검색을 건너뛰었습니다. 다시 시도하세요.",
+    "config_not_saved": "설정을 저장하지 못했습니다. Exile Lens를 닫으면 변경 사항이 사라집니다.",
+    "config_reset": "설정을 읽지 못해 Exile Lens가 기본 설정으로 시작했습니다. 이전 파일은 보관되어 있습니다.",
+    "overlay_restarted": "오버레이가 멈춰서 다시 시작했습니다.",
+    "league_changed": "{0} 리그가 거래소에 더 이상 없습니다. 이제 {1} 리그의 시세를 표시합니다."
   }
 }

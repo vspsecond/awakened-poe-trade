@@ -51,7 +51,8 @@ export type IpcEvent =
   IpcItemText |
   IpcConfigChanged |
   IpcUserAction |
-  IpcOpenBrowser
+  IpcOpenBrowser |
+  IpcNotice
 
 export type IpcEventPayload<Name extends IpcEvent['name'], T extends IpcEvent = IpcEvent> =
   T extends { name: Name, payload: infer P } ? P : never
@@ -135,6 +136,14 @@ type IpcUserAction =
 type IpcOpenBrowser =
   Event<'CLIENT->MAIN::open-browser', {
     url: string
+  }>
+
+// Exile Lens only: something failed or changed without the player seeing it.
+// The text is `notices.<code>` in app_i18n.json, `detail` its {0}.
+type IpcNotice =
+  Event<'MAIN->CLIENT::notice', {
+    code: string
+    detail: string | null
   }>
 
 interface Event<TName extends string, TPayload = undefined> {

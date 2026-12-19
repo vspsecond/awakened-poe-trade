@@ -27,6 +27,35 @@
     "Refresh": "刷新",
     "map.mods.heist": "劫盜",
     "map.mods.outdated": "過時",
-    "Support development on": "支持開發"
-  
+    "Support development on": "支持開發",
+    "Close": "關閉",
+  "settings": {
+    "restore_clipboard": "聊天指令和倉庫搜尋後還原剪貼簿",
+    "restore_clipboard_hint": "查價後一律會還原。開啟此選項後，遊戲延遲時可能會把你原本的剪貼簿內容貼到聊天中。"
+  },
+  "notices": {
+    "no_item_text": "沒有複製到物品。請將游標移到物品上，再按一次快捷鍵。",
+    "clipboard_busy": "其他程式正在使用剪貼簿。請再試一次。",
+    "hotkey_taken": "快捷鍵 {0} 已被其他程式佔用，無法使用。請在設置中選擇其他快捷鍵，或關閉該程式。",
+    "hotkey_duplicate": "快捷鍵 {0} 被指定給多個動作。請在設置中為每個動作指定不同的快捷鍵。",
+    "hotkey_reserved": "快捷鍵 {0} 由遊戲使用，在這裡無法使用。請在設置中選擇其他快捷鍵。",
+    "hotkey_invalid": "快捷鍵 {0} 無法使用。請在設置中選擇其他快捷鍵。",
+    "stash_search_skipped": "遊戲視窗不在最前面，已略過倉庫搜尋。請再試一次。",
+    "config_not_saved": "無法儲存設置。關閉 Exile Lens 後，變更將會遺失。",
+    "config_reset": "無法讀取設置，Exile Lens 已使用預設設置啟動。舊檔案已保留。",
+    "overlay_restarted": "覆蓋介面停止運作，已重新啟動。",
+    "league_changed": "交易網站上已沒有 {0}。現在顯示 {1} 的價格。"
+  },
+  "trade_result": {
+    "site_page": "交易網站傳回的是網頁而不是資料。網站可能已停止服務、正在維護，或正在顯示驗證。",
+    "site_page_next": "請按「瀏覽器」，完成該處顯示的驗證，再按「重試」。",
+    "site_status": "交易網站回應狀態 {0}。網站可能已停止服務、正在維護，或要求驗證。",
+    "site_status_next": "請稍後按「重試」重試。若持續失敗，請按「瀏覽器」並完成該處顯示的驗證。",
+    "site_limit": "請求次數過多，交易網站拒絕了這次搜尋（狀態 429）。",
+    "site_limit_next": "請稍候再搜尋，然後按「重試」。",
+    "wait_title": "已達搜尋上限",
+    "wait_reason": "交易網站限制可搜尋的次數。",
+    "wait_countdown": "{0} 秒後可再次搜尋",
+    "wait_ready": "現在可再次搜尋。"
+  }
 }

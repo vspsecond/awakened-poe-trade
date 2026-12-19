@@ -21,6 +21,7 @@
         <span class="el-kbd">{{ overlayKey }}</span>
       </i18n-t>
     </div>
+    <notice-toasts :style="{ top: showEditingNotification ? '7rem' : '1.5rem' }" />
     <!-- <div v-show="!gameFocused && !active">
       <div style="right: 24px; bottom: 24px; position: absolute;" class="bg-red-500 p-2 rounded">Game window is not active</div>
     </div> -->
@@ -35,15 +36,18 @@ import { Widget, WidgetManager } from './interfaces'
 import { registry } from './widget-registry.js'
 import { AppConfig, saveConfig, pushHostConfig } from '@/web/Config'
 import LoadingAnimation from './LoadingAnimation.vue'
+import NoticeToasts from './NoticeToasts.vue'
 // ---
 import { usePoeninja } from '@/web/background/Prices'
 import { useLeagues } from '@/web/background/Leagues'
+import { useNotices } from '@/web/background/notices'
 
 type WMID = Widget['wmId']
 
 export default defineComponent({
   components: {
-    LoadingAnimation
+    LoadingAnimation,
+    NoticeToasts
   },
   setup () {
     usePoeninja()
@@ -53,6 +57,11 @@ export default defineComponent({
     const gameFocused = shallowRef(false)
     const hideUI = shallowRef(false)
     const showEditingNotification = shallowRef(false)
+
+    const { setOnScreen } = useNotices()
+    if (Host.isElectron) {
+      watch([active, gameFocused], (visible) => { setOnScreen(visible.includes(true)) })
+    }
 
     watch(active, (active) => {
       if (active) {
