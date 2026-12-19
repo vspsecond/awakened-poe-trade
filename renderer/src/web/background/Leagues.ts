@@ -2,6 +2,7 @@ import { computed, shallowRef, readonly } from 'vue'
 import { createGlobalState } from '@vueuse/core'
 import { AppConfig, poeWebApi } from '@/web/Config'
 import { Host } from './IPC'
+import { useNotices } from './notices'
 
 // pc-ggg, pc-garena
 export const PERMANENT_SC = ['Standard', '標準模式']
@@ -54,24 +55,24 @@ export const useLeagues = createGlobalState(() => {
       if (!response.ok) throw new Error(JSON.stringify(Object.fromEntries(response.headers)))
       const leagues: ApiLeague[] = await response.json()
 
-      tradeLeagues.value = leagues
+      const listed = leagues
         .filter(league =>
           !PERMANENT_HC.includes(league.id) &&
           !league.rules.some(rule => rule.id === 'NoParties' ||
             (rule.id === 'HardMode' && !league.event)))
+      tradeLeagues.value = listed
         .map(league => {
           return { id: league.id, isPopular: true }
         })
 
       const leagueIsAlive = tradeLeagues.value.some(league => league.id === selectedId.value)
       if (!leagueIsAlive && !isPrivateLeague(selectedId.value ?? '')) {
-        if (tradeLeagues.value.length > 1) {
-          const TMP_CHALLENGE = 1
-          selectedId.value = tradeLeagues.value[TMP_CHALLENGE].id
-        } else {
-          const STANDARD = 0
-          selectedId.value = tradeLeagues.value[STANDARD].id
-        }
+        const endedId = selectedId.value
+        const picked = pickLeague(listed, endedId)
+        if (!picked) throw new Error('The trade site lists no leagues')
+        selectedId.value = picked.id
+        // every price changes with it: say so, except on the first start
+        if (endedId) useNotices().notify('league_changed', endedId, picked.id)
       }
     } catch (e) {
       error.value = (e as Error).message
@@ -89,6 +90,17 @@ export const useLeagues = createGlobalState(() => {
     load
   }
 })
+
+// The league to use when the previous one is gone: the challenge league of
+// the same kind (hardcore or not), not an event, whatever the order.
+function pickLeague (leagues: ApiLeague[], endedId: string | undefined): ApiLeague | undefined {
+  const wasHardcore = /^(Hardcore|HC) |專家/.test(endedId ?? '')
+  const challenge = leagues.filter(league =>
+    !PERMANENT_SC.includes(league.id) && !league.event)
+  return challenge.find(league =>
+    league.rules.some(rule => rule.id === 'Hardcore') === wasHardcore) ??
+    challenge[0] ?? leagues[0]
+}
 
 function isPrivateLeague (id: string) {
   if (id.includes('Ruthless')) {

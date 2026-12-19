@@ -12,6 +12,7 @@ interface NinjaDenseInfo {
 
 type PriceDatabase = Array<{ ns: string, url: string, lines: string }>
 const RETRY_INTERVAL_MS = 4 * 60 * 1000
+const FAIL_PAUSE_MS = 30 * 1000
 const UPDATE_INTERVAL_MS = 31 * 60 * 1000
 const INTEREST_SPAN_MS = 20 * 60 * 1000
 
@@ -37,6 +38,7 @@ export const usePoeninja = createGlobalState(() => {
   let lastUpdateTime = 0
   let downloadController: AbortController | undefined
   let lastInterestTime = 0
+  let lastFailTime = 0
 
   async function load (force: boolean = false) {
     const league = leagues.selected.value
@@ -47,28 +49,39 @@ export const usePoeninja = createGlobalState(() => {
       (Date.now() - lastInterestTime) > INTEREST_SPAN_MS
     )) return
     if (downloadController) downloadController.abort()
+    const controller = new AbortController()
+    downloadController = controller
 
     try {
       isLoading.value = true
-      downloadController = new AbortController()
       const response = await Host.proxy(`poe.ninja/poe1/api/economy/current/dense/overviews?league=${league.id}&language=en`, {
-        signal: downloadController.signal
+        signal: controller.signal
       })
+      if (!response.ok) throw new Error(`prices: HTTP ${response.status}`)
       const jsonBlob = await response.text()
 
-      PRICES_DB = splitJsonBlob(jsonBlob)
+      const database = splitJsonBlob(jsonBlob)
+      if (!database.length) throw new Error('the price data is empty')
+      PRICES_DB = database
       const divine = findPriceByQuery({ ns: 'ITEM', name: 'Divine Orb', variant: undefined })
       if (divine && divine.chaos >= 30) {
         xchgRate.value = divine.chaos
       }
       lastUpdateTime = Date.now()
+    } catch (e) {
+      // replaced by a newer download (another league)
+      if (downloadController !== controller) return
+      lastFailTime = Date.now()
+      console.warn(e)
     } finally {
-      isLoading.value = false
+      if (downloadController === controller) isLoading.value = false
     }
   }
 
   function queuePricesFetch () {
     lastInterestTime = Date.now()
+    // a price check must not restart a running download or repeat a failed one
+    if (isLoading.value || (Date.now() - lastFailTime) < FAIL_PAUSE_MS) return
     load()
   }
 
@@ -140,6 +153,8 @@ export const usePoeninja = createGlobalState(() => {
   watch(leagues.selectedId, () => {
     xchgRate.value = undefined
     PRICES_DB = []
+    // if this download fails, the next price check tries again
+    lastUpdateTime = 0
     load(true)
   })
 
