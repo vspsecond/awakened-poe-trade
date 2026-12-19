@@ -15,18 +15,23 @@ export class RateLimiter {
     public window: number
   ) {}
 
-  wait (borrow = true) {
-    return this._wait(borrow)
+  // an aborted wait throws the signal's reason and borrows nothing
+  wait (borrow = true, signal?: AbortSignal) {
+    return this._wait(borrow, signal)
   }
 
-  private async _wait (borrow: boolean): Promise<void> {
+  private async _wait (borrow: boolean, signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted()
     if (this._destroyed) throw new Error('RateLimiter is no longer active')
 
     if (this.isFullyUtilized) {
       this.queue.value++
-      await this.stack[0].promise
-      this.queue.value--
-      return this._wait(borrow)
+      try {
+        await abortable(this.stack[0].promise, signal)
+      } finally {
+        this.queue.value--
+      }
+      return this._wait(borrow, signal)
     } else {
       if (borrow) {
         this.push()
@@ -44,23 +49,32 @@ export class RateLimiter {
     this.stack.push(handle)
   }
 
-  static async waitMulti (limiters: Iterable<RateLimiter>): Promise<void> {
+  // the server refuses this bucket until the restriction ends
+  restrict (seconds: number) {
+    if (!(seconds > 0)) return
+    const until = Date.now() + seconds * 1000
+    while (this.stack.length < this.max) this.push()
+    for (const handle of this.stack) handle.holdUntil(until)
+  }
+
+  static async waitMulti (limiters: Iterable<RateLimiter>, signal?: AbortSignal): Promise<void> {
     const _limiters = Array.from(limiters)
 
     try {
-      await Promise.all(_limiters.map(rl => rl.wait(false)))
+      await Promise.all(_limiters.map(rl => rl.wait(false, signal)))
     } catch (e) {
       if (e instanceof Error && e.message === 'RateLimiter is no longer active') {
-        return this.waitMulti(limiters)
+        return this.waitMulti(limiters, signal)
       } else {
         throw e
       }
     }
 
+    signal?.throwIfAborted()
     if (_limiters.every(rl => !rl.isFullyUtilized)) {
       _limiters.forEach(rl => { rl.wait() })
     } else {
-      return this.waitMulti(limiters)
+      return this.waitMulti(limiters, signal)
     }
   }
 
@@ -73,15 +87,18 @@ export class RateLimiter {
     let simulation: Array<{ max: number, window: number, stack: number[] }>
     {
       const now = Date.now()
-      simulation = Array.from(limiters).map(l => ({
-        max: l.max,
-        window: l.window,
-        stack: ignoreState
-          ? []
-          : l.stack
-              .map(entry => entry.releasedAt - now)
-              .sort((a, b) => a - b)
-      }))
+      simulation = Array.from(limiters)
+        // a limiter that can never free a slot would make the loop below endless
+        .filter(l => l.max > 0 && Number.isFinite(l.window))
+        .map(l => ({
+          max: l.max,
+          window: l.window,
+          stack: ignoreState
+            ? []
+            : l.stack
+                .map(entry => entry.releasedAt - now)
+                .sort((a, b) => a - b)
+        }))
     }
 
     let total = 0
@@ -132,9 +149,20 @@ export class RateLimiter {
   }
 }
 
+function abortable (promise: Promise<void>, signal?: AbortSignal) {
+  if (!signal) return promise
+  let onAbort!: () => void
+  const aborted = new Promise<never>((_resolve, reject) => {
+    onAbort = () => { reject(signal.reason) }
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+  return Promise.race([promise, aborted])
+    .finally(() => { signal.removeEventListener('abort', onAbort) })
+}
+
 class ResourceHandle {
   public borrowedAt: number
-  public releasedAt: number
+  public releasedAt!: number
   public promise: Promise<void>
 
   private _tmid!: ReturnType<typeof setTimeout>
@@ -144,17 +172,25 @@ class ResourceHandle {
 
   constructor (millis: number, cb: () => void) {
     this.borrowedAt = Date.now()
-    this.releasedAt = this.borrowedAt + millis
     this._cb = cb
     this.promise = new Promise((resolve, reject) => {
       this._resolve = resolve
       this._reject = reject
-
-      this._tmid = setTimeout(() => {
-        this._cb()
-        this._resolve()
-      }, millis)
     })
+    this.releaseAt(this.borrowedAt + millis)
+  }
+
+  public holdUntil (time: number) {
+    if (time > this.releasedAt) this.releaseAt(time)
+  }
+
+  private releaseAt (time: number) {
+    clearTimeout(this._tmid)
+    this.releasedAt = time
+    this._tmid = setTimeout(() => {
+      this._cb()
+      this._resolve()
+    }, time - Date.now())
   }
 
   public cancel (reason?: unknown) {

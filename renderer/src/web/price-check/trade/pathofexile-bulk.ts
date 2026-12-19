@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon'
 import { Host } from '@/web/background/IPC'
-import { TradeResponse, Account, getTradeEndpoint, RATE_LIMIT_RULES, adjustRateLimits, tradeTag, preventQueueCreation } from './common'
+import { Account, getTradeEndpoint, RATE_LIMIT_RULES, adjustRateLimits, tradeTag, preventQueueCreation, throwIfRefusedFor } from './common'
+import { readTradeJson } from './TradeSiteError'
 import { RateLimiter } from './RateLimiter'
 import { ItemFilters } from '../filters/interfaces'
 import { ParsedItem } from '@/parser'
@@ -56,7 +57,7 @@ export interface PricingResult {
 
 const cache = new Cache()
 
-async function requestTradeResultList (body: TradeRequest, leagueId: string): Promise<SearchResult> {
+async function requestTradeResultList (body: TradeRequest, leagueId: string, signal?: AbortSignal): Promise<SearchResult> {
   let data = cache.get<SearchResult>([body, leagueId])
 
   if (!data) {
@@ -64,7 +65,7 @@ async function requestTradeResultList (body: TradeRequest, leagueId: string): Pr
       { count: 1, limiters: RATE_LIMIT_RULES.EXCHANGE }
     ])
 
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.EXCHANGE)
+    await RateLimiter.waitMulti(RATE_LIMIT_RULES.EXCHANGE, signal)
 
     const response = await Host.proxy(`${getTradeEndpoint()}/api/trade/exchange/${leagueId}`, {
       method: 'POST',
@@ -75,13 +76,9 @@ async function requestTradeResultList (body: TradeRequest, leagueId: string): Pr
       body: JSON.stringify(body)
     })
     adjustRateLimits(RATE_LIMIT_RULES.EXCHANGE, response.headers)
+    throwIfRefusedFor(response)
 
-    const _data = await response.json() as TradeResponse<SearchResult>
-    if (_data.error) {
-      throw new Error(_data.error.message)
-    } else {
-      data = _data
-    }
+    data = await readTradeJson<SearchResult>(response)
 
     cache.set<SearchResult>([body, leagueId], data, Cache.deriveTtl(...RATE_LIMIT_RULES.EXCHANGE))
   }
@@ -141,11 +138,12 @@ export async function execBulkSearch (
   item: ParsedItem,
   filters: ItemFilters,
   have: string[],
-  opts: { accountName: string }
+  opts: { accountName: string, signal?: AbortSignal }
 ): Promise<Array<BulkSearch | null>> {
   const query = await requestTradeResultList(
     createTradeRequest(filters, item, have),
-    filters.trade.league
+    filters.trade.league,
+    opts.signal
   )
 
   const offer = 0

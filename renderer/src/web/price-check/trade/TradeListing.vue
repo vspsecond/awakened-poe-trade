@@ -83,9 +83,11 @@
       </table>
     </div>
   </div>
+  <rate-limit-wait-box v-else-if="rateLimitWait" :wait="rateLimitWait"
+    @retry="execSearch" @open-browser="openTradeLink" />
   <ui-error-box v-else>
     <template #name>{{ t(':error') }}</template>
-    <p v-if="error.includes('JSON')">{{ t('app.leagues_failed_help') }}</p>
+    <trade-site-error-text v-if="siteError" :error="siteError" />
     <p v-else>Error: {{ error }}</p>
     <template #actions>
       <button class="el-btn el-btn--primary" @click="execSearch">{{ t('Retry') }}</button>
@@ -106,6 +108,10 @@ import { ItemFilters, FilterOrGroup } from '../filters/interfaces'
 import { ParsedItem } from '@/parser'
 import OnlineFilter from './OnlineFilter.vue'
 import TradeLinks from './TradeLinks.vue'
+import RateLimitWaitBox from './RateLimitWaitBox.vue'
+import TradeSiteErrorText from './TradeSiteErrorText.vue'
+import { RateLimitWaitError } from './RateLimitWaitError'
+import { TradeSiteError } from './TradeSiteError'
 
 const SHOW_RESULTS = 20
 const API_FETCH_LIMIT = 100
@@ -114,8 +120,11 @@ const MIN_GROUPED = 10
 
 function useTradeApi () {
   let searchId = 0
+  let controller = new AbortController()
   let collapseMerchant = false
   const error = shallowRef<string | null>(null)
+  const rateLimitWait = shallowRef<RateLimitWaitError | null>(null)
+  const siteError = shallowRef<TradeSiteError | null>(null)
   const searchResult = shallowRef<SearchResult | null>(null)
   const fetchResults = shallowRef<PricingResult[]>([])
 
@@ -152,16 +161,22 @@ function useTradeApi () {
   })
 
   async function search (filters: ItemFilters, stats: FilterOrGroup[]) {
+    searchId += 1
+    const _searchId = searchId
+    // a replaced search that is still waiting in the limiter sends nothing
+    controller.abort()
+    controller = new AbortController()
+    const { signal } = controller
     try {
-      searchId += 1
       error.value = null
+      rateLimitWait.value = null
+      siteError.value = null
       searchResult.value = null
       const _fetchResults: PricingResult[] = shallowReactive([])
       fetchResults.value = _fetchResults
 
-      const _searchId = searchId
       const request = createTradeRequest(filters, stats)
-      const _searchResult = await requestTradeResultList(request, filters.trade.league)
+      const _searchResult = await requestTradeResultList(request, filters.trade.league, signal)
       if (_searchId !== searchId) {
         return
       }
@@ -171,11 +186,11 @@ function useTradeApi () {
       // first two req are parallel, then sequential on demand
       {
         const r1 = (_searchResult.result.length > 0)
-          ? requestResults(_searchResult.id, _searchResult.result.slice(0, 10), { accountName: AppConfig().accountName })
+          ? requestResults(_searchResult.id, _searchResult.result.slice(0, 10), { accountName: AppConfig().accountName, signal })
               .then(results => { _fetchResults.push(...results) })
           : Promise.resolve()
         const r2 = (_searchResult.result.length > 10)
-          ? requestResults(_searchResult.id, _searchResult.result.slice(10, 20), { accountName: AppConfig().accountName })
+          ? requestResults(_searchResult.id, _searchResult.result.slice(10, 20), { accountName: AppConfig().accountName, signal })
               .then(results => r1
                 .then(() => { _fetchResults.push(...results) }))
           : Promise.resolve()
@@ -193,23 +208,27 @@ function useTradeApi () {
           fetched < _searchResult.result.length &&
           fetched < API_FETCH_LIMIT
         ) {
-          await requestResults(_searchResult.id, _searchResult.result.slice(fetched, fetched + 10), { accountName: AppConfig().accountName })
+          await requestResults(_searchResult.id, _searchResult.result.slice(fetched, fetched + 10), { accountName: AppConfig().accountName, signal })
             .then(results => { _fetchResults.push(...results) })
           fetched += 10
           return fetchMore()
         }
       }
-      return fetchMore()
+      await fetchMore()
     } catch (err) {
-      error.value = (err as Error).message
+      if (_searchId === searchId) {
+        error.value = (err as Error).message
+        if (err instanceof RateLimitWaitError) rateLimitWait.value = err
+        if (err instanceof TradeSiteError) siteError.value = err
+      }
     }
   }
 
-  return { error, searchResult, groupedResults, search }
+  return { error, rateLimitWait, siteError, searchResult, groupedResults, search }
 }
 
 export default defineComponent({
-  components: { OnlineFilter, TradeLinks, UiErrorBox },
+  components: { OnlineFilter, TradeLinks, UiErrorBox, RateLimitWaitBox, TradeSiteErrorText },
   emits: ['reset'],
   props: {
     filters: {
@@ -228,7 +247,7 @@ export default defineComponent({
   setup (props, ctx) {
     const widget = computed(() => AppConfig<PriceCheckWidget>('price-check')!)
 
-    const { error, searchResult, groupedResults, search } = useTradeApi()
+    const { error, rateLimitWait, siteError, searchResult, groupedResults, search } = useTradeApi()
 
     const showBrowser = inject<(url: string) => void>('builtin-browser')!
 
@@ -251,6 +270,8 @@ export default defineComponent({
       ]),
       execSearch: () => { search(props.filters, props.stats) },
       error,
+      rateLimitWait,
+      siteError,
       showSeller: computed(() => widget.value.showSeller),
       makeTradeLink,
       openTradeLink () {

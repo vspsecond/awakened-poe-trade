@@ -3,7 +3,8 @@ import { ItemFilters, StatFilter, FilterOrGroup, INTERNAL_TRADE_IDS, InternalTra
 import { setProperty as propSet } from 'dot-prop'
 import { DateTime } from 'luxon'
 import { Host } from '@/web/background/IPC'
-import { TradeResponse, Account, getTradeEndpoint, adjustRateLimits, RATE_LIMIT_RULES, preventQueueCreation } from './common'
+import { Account, getTradeEndpoint, adjustRateLimits, RATE_LIMIT_RULES, preventQueueCreation, throwIfRefusedFor } from './common'
+import { readTradeJson } from './TradeSiteError'
 import { stat, STAT_BY_REF_V2, pseudoStatByRef } from '@/assets/data'
 import { decodeFamilyFromSource as decodeMercenarySupports, SearchMode as MercSearchMode } from '../filters/pseudo/mercenary'
 import { RateLimiter } from './RateLimiter'
@@ -782,7 +783,7 @@ export function createTradeRequest (filters: ItemFilters, stats: FilterOrGroup[]
 
 const cache = new Cache()
 
-export async function requestTradeResultList (body: TradeRequest, leagueId: string): Promise<SearchResult> {
+export async function requestTradeResultList (body: TradeRequest, leagueId: string, signal?: AbortSignal): Promise<SearchResult> {
   let data = cache.get<SearchResult>([body, leagueId])
 
   if (!data) {
@@ -791,7 +792,7 @@ export async function requestTradeResultList (body: TradeRequest, leagueId: stri
       { count: 1, limiters: RATE_LIMIT_RULES.FETCH }
     ])
 
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH)
+    await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH, signal)
 
     const response = await Host.proxy(`${getTradeEndpoint()}/api/trade/search/${leagueId}`, {
       method: 'POST',
@@ -802,13 +803,9 @@ export async function requestTradeResultList (body: TradeRequest, leagueId: stri
       body: JSON.stringify(body)
     })
     adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers)
+    throwIfRefusedFor(response)
 
-    const _data = await response.json() as TradeResponse<SearchResult>
-    if (_data.error) {
-      throw new Error(_data.error.message)
-    } else {
-      data = _data
-    }
+    data = await readTradeJson<SearchResult>(response)
 
     cache.set<SearchResult>([body, leagueId], data, Cache.deriveTtl(...RATE_LIMIT_RULES.SEARCH, ...RATE_LIMIT_RULES.FETCH))
   }
@@ -819,22 +816,19 @@ export async function requestTradeResultList (body: TradeRequest, leagueId: stri
 export async function requestResults (
   queryId: string,
   resultIds: string[],
-  opts: { accountName: string }
+  opts: { accountName: string, signal?: AbortSignal }
 ): Promise<PricingResult[]> {
   let data = cache.get<FetchResult[]>(resultIds)
 
   if (!data) {
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH)
+    await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH, opts.signal)
 
     const response = await Host.proxy(`${getTradeEndpoint()}/api/trade/fetch/${resultIds.join(',')}?query=${queryId}`)
     adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers)
+    throwIfRefusedFor(response)
 
-    const _data = await response.json() as TradeResponse<{ result: Array<FetchResult | null> }>
-    if (_data.error) {
-      throw new Error(_data.error.message)
-    } else {
-      data = _data.result.filter(res => res != null)
-    }
+    const _data = await readTradeJson<{ result: Array<FetchResult | null> }>(response)
+    data = _data.result.filter(res => res != null)
 
     cache.set<FetchResult[]>(resultIds, data, Cache.deriveTtl(...RATE_LIMIT_RULES.SEARCH, ...RATE_LIMIT_RULES.FETCH))
   }

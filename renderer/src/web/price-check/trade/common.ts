@@ -3,6 +3,7 @@ import type { ItemFilters, FilterOrGroup } from '../filters/interfaces'
 import { AppConfig } from '@/web/Config'
 import type { PriceCheckWidget } from '@/web/overlay/interfaces'
 import { RateLimiter } from './RateLimiter'
+import { RateLimitWaitError } from './RateLimitWaitError'
 import { ParsedItem } from '@/parser'
 export { poeWebApi as getTradeEndpoint } from '@/web/Config'
 
@@ -11,13 +12,6 @@ export interface Account {
   lastCharacterName: string
   online?: {
     status?: 'afk'
-  }
-}
-
-export type TradeResponse<T> = (T & { error?: null }) | {
-  error: {
-    code: number
-    message: string
   }
 }
 
@@ -47,15 +41,20 @@ export const RATE_LIMIT_RULES = {
 }
 
 export function adjustRateLimits (clientLimits: Set<RateLimiter>, headers: Headers): void {
-  if (!headers.has('x-rate-limit-rules')) return
+  if (headers.has('x-rate-limit-rules')) {
+    const rules = headers.get('x-rate-limit-rules')!.split(',')
 
-  const rules = headers.get('x-rate-limit-rules')!.split(',')
+    _adjustRateLimits(
+      clientLimits,
+      rules.map(rule => headers.get(`x-rate-limit-${rule}`)!).join(','),
+      rules.map(rule => headers.get(`x-rate-limit-${rule}-state`)!).join(',')
+    )
+  }
 
-  _adjustRateLimits(
-    clientLimits,
-    rules.map(rule => headers.get(`x-rate-limit-${rule}`)!).join(','),
-    rules.map(rule => headers.get(`x-rate-limit-${rule}-state`)!).join(',')
-  )
+  // a 429 tells how long the whole policy is refused
+  for (const limit of clientLimits) {
+    limit.restrict(Number(headers.get('retry-after')))
+  }
 }
 
 function _adjustRateLimits (clientLimits: Set<RateLimiter>, limitStr: string, stateStr: string): void {
@@ -64,18 +63,26 @@ function _adjustRateLimits (clientLimits: Set<RateLimiter>, limitStr: string, st
   const DEBUG = false
   const DESYNC_FIX = AppConfig<PriceCheckWidget>('price-check')!.apiLatencySeconds
 
+  // hits:period:active restriction in seconds
   const limitRuleState = stateStr
     .split(',')
-    .map(rule => rule.split(':'))
-    .map(rule => Number(rule[0]))
+    .map(rule => rule.split(':').map(Number))
   const limitRule = limitStr
     .split(',')
     .map(rule => rule.split(':'))
     .map((rule, idx) => ({
       max: Number(rule[0]),
       window: Number(rule[1]) + DESYNC_FIX,
-      state: limitRuleState[idx]
+      // the state header can be missing or shorter than the limit header
+      state: limitRuleState[idx]?.[0],
+      restriction: limitRuleState[idx]?.[2]
     }))
+    // a missing or malformed limit header cannot make a working limiter
+    .filter(limit =>
+      Number.isSafeInteger(limit.max) && limit.max > 0 &&
+      Number.isFinite(limit.window) && limit.window > 0)
+  // keep the limiters in use rather than send requests without any
+  if (!limitRule.length) return
 
   // destroy
   for (const limit of clientLimits) {
@@ -96,13 +103,16 @@ function _adjustRateLimits (clientLimits: Set<RateLimiter>, limitStr: string, st
       DEBUG && console.log('Limits are in sync')
     } else if (delta > 0) {
       DEBUG && console.error(`Rate limit state on Server is greater by ${Math.abs(delta)}. Bursting to prevent rate limiting.`)
-      for (let i = 0; i < Math.min(delta, limit.available); ++i) {
+      // each wait() borrows a slot at once and lowers limit.available
+      const missing = Math.min(delta, limit.available)
+      for (let i = 0; i < missing; ++i) {
         // eslint-disable-next-line @typescript-eslint/no-floating-promises
         limit.wait()
       }
     } else if (delta < 0) {
       DEBUG && console.warn(`Rate limit state on Client is greater by ${Math.abs(delta)}`)
     }
+    limit.restrict(serverLimit.restriction)
   }
 
   // add new
@@ -120,6 +130,7 @@ function _adjustRateLimits (clientLimits: Set<RateLimiter>, limitStr: string, st
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       rl.wait()
     }
+    rl.restrict(serverLimit.restriction)
   }
 
   /* eslint-enable */
@@ -135,6 +146,14 @@ export function preventQueueCreation (targets: Array<{ count: number, limiters: 
   }))
 
   if (estimatedMillis >= 1500) {
-    throw new Error(`Retry after ${Math.round(estimatedMillis / 1000)} seconds`)
+    throw new RateLimitWaitError(Math.round(estimatedMillis / 1000))
+  }
+}
+
+// a 429 with a Retry-After says how long the site refuses this policy
+export function throwIfRefusedFor (response: Response) {
+  const seconds = Number(response.headers.get('retry-after'))
+  if (response.status === 429 && seconds > 0) {
+    throw new RateLimitWaitError(seconds)
   }
 }

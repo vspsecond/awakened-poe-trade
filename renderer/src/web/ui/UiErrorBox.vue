@@ -1,5 +1,5 @@
 <template>
-  <div :class="$style.box">
+  <div :class="$style.box" role="alert">
     <div :class="$style.head">
       <i class="fas fa-circle-exclamation" :class="$style.icon"></i>
       <h4 :class="$style.title">

@@ -87,9 +87,11 @@
       </table>
     </div>
   </div>
+  <rate-limit-wait-box v-else-if="rateLimitWait" class="mb-2" :wait="rateLimitWait"
+    @retry="execSearch" @open-browser="openTradeLink" />
   <ui-error-box class="mb-2" v-else>
     <template #name>{{ t(':error') }}</template>
-    <p v-if="error.includes('JSON')">{{ t('app.leagues_failed_help') }}</p>
+    <trade-site-error-text v-if="siteError" :error="siteError" />
     <p v-else>Error: {{ error }}</p>
     <template #actions>
       <button class="el-btn el-btn--primary" @click="execSearch">{{ t('Retry') }}</button>
@@ -113,6 +115,10 @@ import { ParsedItem } from '@/parser'
 import { PriceCheckWidget } from '@/web/overlay/interfaces'
 import OnlineFilter from './OnlineFilter.vue'
 import TradeLinks from './TradeLinks.vue'
+import RateLimitWaitBox from './RateLimitWaitBox.vue'
+import TradeSiteErrorText from './TradeSiteErrorText.vue'
+import { RateLimitWaitError } from './RateLimitWaitError'
+import { TradeSiteError } from './TradeSiteError'
 
 function useBulkApi () {
   type BulkSearchExtended = Record<'xchgChaos' | 'xchgStable', {
@@ -121,16 +127,24 @@ function useBulkApi () {
   }>
 
   let searchId = 0
+  let controller = new AbortController()
   const error = shallowRef<string | null>(null)
+  const rateLimitWait = shallowRef<RateLimitWaitError | null>(null)
+  const siteError = shallowRef<TradeSiteError | null>(null)
   const result = shallowRef<BulkSearchExtended | null>(null)
 
   async function search (item: ParsedItem, filters: ItemFilters) {
+    searchId += 1
+    const _searchId = searchId
+    // a replaced search that is still waiting in the limiter sends nothing
+    controller.abort()
+    controller = new AbortController()
+    const { signal } = controller
     try {
-      searchId += 1
       error.value = null
+      rateLimitWait.value = null
+      siteError.value = null
       result.value = null
-
-      const _searchId = searchId
 
       // override, because at league start many players set wrong price, and this breaks optimistic search
       const have = (item.info.refName === 'Chaos Orb')
@@ -140,7 +154,7 @@ function useBulkApi () {
             : ['divine', 'chaos']
 
       const optimisticSearch = await execBulkSearch(
-        item, filters, have, { accountName: AppConfig().accountName })
+        item, filters, have, { accountName: AppConfig().accountName, signal })
       if (_searchId === searchId) {
         result.value = {
           xchgStable: getResultsByHave(item, filters, optimisticSearch, 'divine'),
@@ -148,8 +162,14 @@ function useBulkApi () {
         }
       }
     } catch (err) {
-      error.value = (err as Error).message
+      if (_searchId === searchId) setError(err as Error)
     }
+  }
+
+  function setError (err: Error) {
+    error.value = err.message
+    rateLimitWait.value = (err instanceof RateLimitWaitError) ? err : null
+    siteError.value = (err instanceof TradeSiteError) ? err : null
   }
 
   function getResultsByHave (
@@ -164,6 +184,7 @@ function useBulkApi () {
         : null)
     const items = shallowRef<PricingResult[]>(_result.value?.listed ?? [])
     let requested: boolean = (_result.value != null)
+    const _searchId = searchId
 
     const listedLazy = computed(() => {
       if (!requested) {
@@ -175,12 +196,13 @@ function useBulkApi () {
             )
             items.value = _result.value.listed
             const otherHave = (have === 'divine')
-              ? result.value!.xchgChaos.listed.value!
-              : result.value!.xchgStable.listed.value!
-            // fix best guess we did while making optimistic search
-            otherHave.total -= _result.value.total
+              ? result.value?.xchgChaos.listed.value
+              : result.value?.xchgStable.listed.value
+            // fix best guess we did while making optimistic search; the other
+            // tab is not loaded when the first search did not include its currency
+            if (otherHave) otherHave.total -= _result.value.total
           } catch (err) {
-            error.value = (err as Error).message
+            if (_searchId === searchId) setError(err as Error)
           }
         })()
       }
@@ -191,7 +213,7 @@ function useBulkApi () {
     return { listed: _result, listedLazy }
   }
 
-  return { error, result, search }
+  return { error, rateLimitWait, siteError, result, search }
 }
 
 interface MarketRatio extends Pick<PricingResult, 'exchangeAmount' | 'itemAmount'> {
@@ -263,7 +285,7 @@ function useMarketRatioFinder () {
 }
 
 export default defineComponent({
-  components: { OnlineFilter, TradeLinks, UiErrorBox },
+  components: { OnlineFilter, TradeLinks, UiErrorBox, RateLimitWaitBox, TradeSiteErrorText },
   emits: ['reset'],
   props: {
     filters: {
@@ -277,7 +299,7 @@ export default defineComponent({
   },
   setup (props, ctx) {
     const widget = computed(() => AppConfig<PriceCheckWidget>('price-check')!)
-    const { error, result, search } = useBulkApi()
+    const { error, rateLimitWait, siteError, result, search } = useBulkApi()
     const { marketRatio, find: findMarketRatio } = useMarketRatioFinder()
 
     const showBrowser = inject<(url: string) => void>('builtin-browser')!
@@ -321,6 +343,8 @@ export default defineComponent({
     return {
       t,
       error,
+      rateLimitWait,
+      siteError,
       result,
       selectedResults,
       selectedCurr,
