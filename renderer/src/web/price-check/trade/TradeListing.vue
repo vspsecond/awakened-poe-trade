@@ -75,7 +75,8 @@
               </td>
               <td v-if="showSeller" class="px-2 whitespace-nowrap">
                 <span v-if="result.isMine" :class="[$style.badge, $style.badgeYou]">{{ t('You') }}</span>
-                <span v-else :class="$style.date">{{ showSeller === 'ign' ? result.ign : result.accountName }}</span>
+                <span v-else :class="$style.date" class="inline-block max-w-[10rem] truncate align-bottom"
+                  :title="showSeller === 'ign' ? result.ign : result.accountName">{{ showSeller === 'ign' ? result.ign : result.accountName }}</span>
               </td>
             </tr>
           </template>
