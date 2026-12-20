@@ -133,3 +133,16 @@ it.each([
   Object.assign(AppConfig(), { language, useIntlSite })
   expect(poeWebApi()).toBe(site)
 })
+
+it("has the game's log read only after the map timer was turned on", async () => {
+  const readsLog = () => {
+    vi.mocked(Host.sendEvent).mockClear()
+    pushHostConfig()
+    return (sentToHost()[0].payload as HostConfig).mapTimer
+  }
+  const saved = await start()
+  expect(readsLog()).toBe(false)
+  Object.assign(saved.widgets.find(w => w.wmType === 'map-timer')!, { enabled: true })
+  await start(JSON.stringify(saved))
+  expect(readsLog()).toBe(true)
+})

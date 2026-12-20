@@ -6,6 +6,24 @@ export interface HostConfig {
   overlayKey: string
   windowTitle: string
   language: string
+  // Exile Lens: read the log for the map timer
+  mapTimer: boolean
+}
+
+// Exile Lens: one map read from the game's log (map timer). Times are in ms.
+// `start` and `end` are the player's clock written as if it were UTC.
+export interface MapRun {
+  start: number
+  end: number
+  id: string
+  name: string
+  level: number
+  ms: number
+  rest: number
+  afk: number
+  deaths: number
+  ups: number
+  reached: number
 }
 
 export interface ShortcutAction {
@@ -52,7 +70,10 @@ export type IpcEvent =
   IpcConfigChanged |
   IpcUserAction |
   IpcOpenBrowser |
-  IpcNotice
+  IpcNotice |
+  IpcMapTimerAction |
+  IpcMapTimer |
+  IpcMapRuns
 
 export type IpcEventPayload<Name extends IpcEvent['name'], T extends IpcEvent = IpcEvent> =
   T extends { name: Name, payload: infer P } ? P : never
@@ -145,6 +166,27 @@ type IpcNotice =
     code: string
     detail: string | null
   }>
+
+// Exile Lens only: the map timer. The host sends the state when it changes
+// and the finished maps on "get" (reset) or when one changed.
+type IpcMapTimerAction = Event<
+  'CLIENT->MAIN::map-timer',
+  { action: 'get' | 'clear' }
+>
+
+type IpcMapTimer = Event<
+  'MAIN->CLIENT::map-timer',
+  {
+    status: 'off' | 'no-game' | 'no-log' | 'on'
+    run: MapRun | null
+    running: boolean
+  }
+>
+
+type IpcMapRuns = Event<
+  'MAIN->CLIENT::map-runs',
+  { reset: boolean; runs: MapRun[] }
+>
 
 interface Event<TName extends string, TPayload = undefined> {
   name: TName

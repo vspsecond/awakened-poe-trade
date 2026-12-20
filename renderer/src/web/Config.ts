@@ -3,6 +3,7 @@ import isDeepEqual from 'fast-deep-equal'
 import { Host } from '@/web/background/IPC'
 import { HostConfig, ShortcutAction } from '@ipc/types'
 import type * as widget from './overlay/widgets'
+import type { MapTimerWidget } from './map-timer/widget'
 import { registry as widgetRegistry } from './overlay/widget-registry.js'
 import { applyNewYearTheme } from './ui/new-year'
 
@@ -282,6 +283,7 @@ function getConfigForHost (): HostConfig {
     stashScroll: config.stashScroll,
     overlayKey: config.overlayKey,
     windowTitle: config.windowTitle,
-    language: config.language
+    language: config.language,
+    mapTimer: AppConfig<MapTimerWidget>('map-timer')!.enabled
   }
 }

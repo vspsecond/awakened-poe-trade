@@ -43,12 +43,14 @@ import SettingsGeneral from './general.vue'
 import SettingsAbout from './about.vue'
 import SettingsPricecheck from '../price-check/settings-price-check.vue'
 import SettingsDebug from './debug.vue'
+import SettingsMapTimer from '../map-timer/settings-map-timer.vue'
 
 const MENU_ICONS: Record<string, string> = {
   'settings.hotkeys': 'fa-keyboard',
   'settings.chat': 'fa-comment-dots',
   'settings.general': 'fa-sliders',
   'price_check.name': 'fa-coins',
+  'map_timer.title': 'fa-stopwatch',
   'settings.debug': 'fa-bug',
   'settings.about': 'fa-circle-info'
 }
@@ -168,6 +170,7 @@ function menuByType (type?: string) {
         [SettingsHotkeys, SettingsChat],
         [SettingsGeneral],
         [SettingsPricecheck],
+        [SettingsMapTimer],
         [SettingsDebug, SettingsAbout]
       ]
   }

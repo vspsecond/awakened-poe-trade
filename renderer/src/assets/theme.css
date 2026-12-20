@@ -340,6 +340,49 @@ select.el-input option {
   text-decoration: underline;
 }
 
+/* ---------- segmented control, table ---------- */
+
+.el-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+}
+.el-seg > button {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--el-text-2);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+  transition: background-color var(--el-dur) var(--el-ease), color var(--el-dur) var(--el-ease);
+}
+.el-seg > button:hover {
+  color: var(--el-text);
+}
+.el-seg > button.is-active {
+  background: var(--el-bg-raised);
+  color: var(--el-accent);
+  box-shadow: var(--el-highlight), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.el-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.el-table tbody tr {
+  height: 28px;
+}
+.el-table tbody td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+}
+.el-table tbody tr:hover {
+  background: var(--el-bg-raised);
+}
+
 /* ---------- settings pages ---------- */
 
 .el-page {
