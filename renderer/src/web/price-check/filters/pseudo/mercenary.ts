@@ -35,7 +35,7 @@ export function createMercenaryFilters (item: ParsedItem): FilterOrGroup[] {
       !support.stat.mercenary!.syntheticFamily || support.stat.mercenary!.tier === 3)
 
     const skillType = mercenaryBuild.skills.find(buildSkill =>
-      buildSkill.name === skill.stat.ref)!.type
+      sharedRef(buildSkill.name) === skill.stat.ref)!.type
     const skillFilter = skillToFilter({
       stat: skill.stat,
       type: skillType,
@@ -158,7 +158,7 @@ export function createMercenaryFilters (item: ParsedItem): FilterOrGroup[] {
 
   for (const buildSkill of mercenaryBuild.skills) {
     if (item.mercenarySkills!.some(group =>
-      group[0].stat.ref === buildSkill.name)) continue
+      group[0].stat.ref === sharedRef(buildSkill.name))) continue
 
     const filter = skillToFilter({
       stat: findGemByRef(buildSkill.name),
@@ -187,6 +187,9 @@ export enum SearchMode {
 function findGemByRef (name: string): Stat {
   return findAndResolveByRef(name, ModifierType.Pseudo, ItemCategory.MercenaryWarrant)
 }
+
+// Exile Lens: skills with the same name (two in Russian) are read as one of them
+const sharedRef = (name: string) => findGemByRef(name).ref
 
 function encodeFamilyToSource (family: Stat[]): StatSource {
   return {
