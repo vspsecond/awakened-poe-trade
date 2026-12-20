@@ -1,4 +1,4 @@
-import { ParsedItem, ItemRarity, ItemCategory } from '@/parser'
+import { ParsedItem, ItemRarity, ItemCategory, ItemInfluence } from '@/parser'
 import { SPECIAL_SUPPORT_GEM, floorToBracket } from '../filters/create-item-filters'
 import { JEWELLERY, ARMOUR, WEAPON } from '@/parser/meta'
 
@@ -21,16 +21,7 @@ export function getDetailsId (item: ParsedItem) {
     return forSkillGem(item)
   }
   if (item.category === ItemCategory.Map) {
-    return {
-      ns: item.info.namespace,
-      name: item.info.refName,
-      variant: variant([
-        `T${(item.rarity === ItemRarity.Unique ? undefined : item.mapTier) ?? 0}`,
-        (item.rarity !== ItemRarity.Unique)
-          ? (item.mapTier) ? 'Gen-24' : 'Atlas'
-          : null
-      ])
-    }
+    return forMap(item)
   }
   if (item.rarity === ItemRarity.Unique) {
     return forUniqueItem(item)
@@ -55,15 +46,29 @@ export function getDetailsId (item: ParsedItem) {
   }
 }
 
+// Exile Lens: poe.ninja has "Drox Map (Tier 16)" since maps lost their area name
+function forMap (item: ParsedItem) {
+  const { namespace: ns, refName } = item.info
+  if (item.rarity === ItemRarity.Unique) return { ns, name: refName, variant: 'T0' }
+
+  const boss = item.statsByType
+    .map(({ stat }) => /^Map (?:is occupied by (.+)|contains (.+)'s Citadel)$/.exec(stat.ref))
+    .find(match => match)
+  return {
+    ns,
+    name: [
+      boss && (boss[1] ?? boss[2]),
+      refName,
+      item.mapTier && `(Tier ${item.mapTier})`
+    ].filter(Boolean).join(' '),
+    variant: variant(['T0', (refName === 'Vaal Temple Map') ? 'Atlas' : 'Gen-24'])
+  }
+}
+
 function forSkillGem (item: ParsedItem) {
   let variant = ''
-  if (
-    SPECIAL_SUPPORT_GEM.includes(item.info.refName) ||
-    item.info.refName === 'Portal' ||
-    item.info.refName === 'Brand Recall' ||
-    item.info.refName === 'Blood and Sand' ||
-    item.gemLevel! >= 20
-  ) {
+  // Exile Lens: every level counts for a gem with few of them ("Empower Support")
+  if (item.info.gem!.maxLevel < 20 || item.gemLevel! >= 20) {
     variant += `${item.gemLevel}`
   } else {
     variant += '1'
@@ -82,28 +87,38 @@ function forSkillGem (item: ParsedItem) {
     variant += 'c'
   }
 
-  return {
-    ns: item.info.namespace,
-    name: item.info.refName,
-    variant
+  let name = item.info.refName
+  if (item.vaalGem) {
+    // Exile Lens: "Vaal Arc" or "Vaal Arc (Arc of Surging)"
+    name = item.info.gem!.transfigured
+      ? `${item.vaalGem.refName} (${name})`
+      : item.vaalGem.refName
   }
+  return { ns: item.info.namespace, name, variant }
 }
 
+// Exile Lens: the order poe.ninja names them in
+const INFLUENCES = ['Shaper', 'Elder', 'Crusader', 'Redeemer', 'Warlord', 'Hunter'] as ItemInfluence[]
+
 function forBasetype (item: ParsedItem) {
-  if (item.influences.length > 1) return
+  const influences = INFLUENCES.filter(name =>
+    // its implicit: "Has Elder, Shaper and all Conqueror Influences"
+    item.influences.includes(name) || item.info.refName === 'Astrolabe Amulet')
 
   return {
     ns: item.info.namespace,
     name: item.info.refName,
     variant: variant([
       (item.itemLevel! >= 86) ? '86+' : String(item.itemLevel!),
-      (item.influences.length) ? item.influences[0] : null
+      (influences.length) ? influences.join('/') : null
     ])
   }
 }
 
 function forUniqueItem (item: ParsedItem) {
   if (!item.uniqueBase) return
+  // Exile Lens: these cost much more or less than the ordinary one
+  if (item.isFoulborn) return
 
   return {
     ns: item.info.namespace,
@@ -112,7 +127,8 @@ function forUniqueItem (item: ParsedItem) {
       getUniqueVariant(item),
       (item.category === ItemCategory.Flask) ? null
         : (item.category === ItemCategory.SanctumRelic) ? 'Relic'
-            : item.uniqueBase.refName,
+            : (item.category === ItemCategory.Tincture) ? 'Tincture'
+                : item.uniqueBase.refName,
       (item.sockets?.linked) ? `${item.sockets.linked}L` : null
     ])
   }
@@ -122,6 +138,18 @@ function variant (props: Array<string | null>): string | undefined {
   props = props.filter(p => p != null)
   if (!props.length) return undefined
   return props.join(', ')
+}
+
+const GRAND_SPECTRUM = {
+  'Endurance': '+# to Minimum Endurance Charges',
+  'Frenzy': '+# to Minimum Frenzy Charges',
+  'Power': '+# to Minimum Power Charges',
+  'Life': '#% increased Maximum Life',
+  'Critical Strike Chance': '#% increased Critical Strike Chance',
+  'Minion Critical Strike Multiplier': 'Minions have +#% to Critical Strike Multiplier',
+  'Elemental Damage': '#% increased Elemental Damage',
+  'Elemental Resistances': '+#% to all Elemental Resistances',
+  'Avoid Elemental Ailments': '#% chance to Avoid Elemental Ailments'
 }
 
 function getUniqueVariant (item: ParsedItem) {
@@ -225,6 +253,16 @@ function getUniqueVariant (item: ParsedItem) {
     } else if (hasStat(item, 'Aureus Coins are converted to Tainted Currency upon defeating the Herald of the Scourge')) {
       return 'Tainted Currency'
     }
+  // Exile Lens: from here on
+  } else if (uniqueName === 'Mageblood') {
+    const flasks = item.statsByType.find(m => m.stat.ref === 'Leftmost # Magic Utility Flask constantly applies its Flask Effect to you')
+    if (flasks) return `${flasks.sources[0].contributes!.value} Flasks`
+  } else if (uniqueName === "Ralakesh's Impatience") {
+    return ['Endurance', 'Frenzy', 'Power'].find(charge =>
+      hasStat(item, `Count as having maximum number of ${charge} Charges`)) ?? null
+  } else if (uniqueName === 'Grand Spectrum') {
+    return Object.entries(GRAND_SPECTRUM).find(([, stat]) =>
+      hasStat(item, `${stat} per Grand Spectrum`))?.[0] ?? null
   }
   return null
 }
