@@ -27,7 +27,7 @@ interface StatString {
   unscalable: boolean
 }
 
-export function * linesToStatStrings (lines: string[]): Generator<StatString, string[], boolean> {
+export function * linesToStatStrings (lines: string[], longestFirst = true): Generator<StatString, string[], boolean> {
   const notParsedLines: string[] = []
 
   let reminderString = false
@@ -45,7 +45,10 @@ export function * linesToStatStrings (lines: string[]): Generator<StatString, st
       continue
     }
 
-    for (let end = start; end < lines.length; end += 1) {
+    // Exile Lens: the longest text first, its first line can be a stat of its own
+    const ends = lines.map((_, i) => i).slice(start)
+    if (longestFirst) ends.reverse()
+    for (const end of ends) {
       let str = lines.slice(start, end + 1).join('\n')
 
       const unscalable = str.endsWith(_$.UNSCALABLE_VALUE)
@@ -74,7 +77,8 @@ const PLACEHOLDER_MAP = [
   // 3 # -> max 2 #
   [[0, 1, 2], [1, 2], [0, 2], [0, 1], [2], [1], [0]],
   // 4 # -> max 2 #
-  [[0, 1, 2, 3], [1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2], [2, 3], [1, 3], [1, 2], [0, 3], [0, 2], [0, 1]]
+  // Exile Lens: or all 4, "# to # added Cold Damage / Players and their Minions have # to # ..."
+  [[], [0, 1, 2, 3], [1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2], [2, 3], [1, 3], [1, 2], [0, 3], [0, 2], [0, 1]]
 ]
 
 function * _statPlaceholderGenerator (stat: string) {
@@ -223,7 +227,8 @@ export function tryParseTranslation (
 }
 
 export function getRollOrMinmaxAvg (values: number[]): number {
-  if (values.length === 2) {
+  // Exile Lens: four are the same two numbers twice
+  if (values.length === 2 || values.length === 4) {
     return (values[0] + values[1]) / 2
   } else {
     return values[0]

@@ -207,7 +207,10 @@ function findInDatabase (item: ParserState) {
     if (!baseTypes?.length) return err('item.unknown')
 
     const baseTypeRef = baseTypes[0].refName
+    const [anyBase] = info
     info = info.filter(info => info.unique!.base === baseTypeRef)
+    // Exile Lens: from before its base changed ("Dusktoe, Leatherscale Boots")
+    if (!info.length) info = [{ ...anyBase, unique: { ...anyBase.unique!, base: baseTypeRef } }]
   }
   item.infoVariants = info
   // choose 1st variant, correct one will be picked at the end of parsing
@@ -1266,7 +1269,8 @@ function parseStatsFromMod (lines: string[], item: ParsedItem, modifier: ParsedM
     return
   }
 
-  const statIterator = linesToStatStrings(lines)
+  // Exile Lens: these maps have the lines of some modifiers as separate stats
+  const statIterator = linesToStatStrings(lines, item.info.refName !== 'Nightmare Map')
   let stat = statIterator.next()
   while (!stat.done) {
     const parsedStat = tryParseTranslation(stat.value, modifier.info.type, item.category)
