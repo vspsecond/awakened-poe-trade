@@ -11,6 +11,7 @@
         <button v-if="widget.moved" class="el-link" @click="widget.moved = false">{{ t(':move_back') }}</button>
       </div>
     </div>
+    <SettingsTimerLook v-if="enabled && onScreen" :config="config" />
     <div v-if="status === 'no-log'" class="el-notice el-notice--warning" role="alert">
       <i class="fas fa-triangle-exclamation"></i> <span>{{ t(':no_log') }}</span>
     </div>
@@ -37,6 +38,7 @@ import { useMapTimer } from './map-timer'
 import type { MapTimerWidget } from './widget'
 
 import UiCheckbox from '@/web/ui/UiCheckbox.vue'
+import SettingsTimerLook from './settings-timer-look.vue'
 
 const props = defineProps(configProp())
 

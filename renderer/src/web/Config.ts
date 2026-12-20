@@ -3,7 +3,7 @@ import isDeepEqual from 'fast-deep-equal'
 import { Host } from '@/web/background/IPC'
 import { HostConfig, ShortcutAction } from '@ipc/types'
 import type * as widget from './overlay/widgets'
-import type { MapTimerWidget } from './map-timer/widget'
+import { upgradeLook, type MapTimerWidget } from './map-timer/widget'
 import { registry as widgetRegistry } from './overlay/widget-registry.js'
 import { applyNewYearTheme } from './ui/new-year'
 
@@ -239,6 +239,9 @@ function upgradeConfig (_config: Config): Config {
   if (config.newYearTheme === undefined) {
     config.newYearTheme = true
   }
+  // Exile Lens: the timer's look, since 0.18
+  const mapTimer = config.widgets.find(w => w.wmType === 'map-timer')
+  if (mapTimer) upgradeLook(mapTimer)
   /* eslint-enable */
 
   return config as unknown as Config
