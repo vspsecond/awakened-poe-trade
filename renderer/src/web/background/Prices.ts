@@ -248,7 +248,9 @@ export function displayRounding (value: number, fraction: boolean = false): stri
     return r === '1\u200A/\u200A1' ? '1' : r
   }
   if (Math.abs(value) < 10) {
-    return Number(value.toFixed(1)).toString().replace('.', '\u200A.\u200A')
+    // Exile Lens: 0.04 stays 0.04 and does not become 0
+    const rounded = (Math.abs(value) < 0.05) ? value.toPrecision(1) : value.toFixed(1)
+    return Number(rounded).toString().replace('.', '\u200A.\u200A')
   }
   return Math.round(value).toString()
 }
