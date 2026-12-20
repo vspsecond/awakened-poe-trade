@@ -20,6 +20,8 @@
   "Select": "Выбрать",
   "Not recognized modifier": "Нераспознанное свойство",
   "Refresh": "Обновить",
+  "realm_intl": "Международный",
+  "realm": "Сервер",
 
   "please_wait": "Пожалуйста, подождите\u2026",
   "choose_file": "Выберите файл",
@@ -39,7 +41,11 @@
     "version": "Версия {0}",
     "release_notes": "Список изменений",
     "report_bug": "Сообщить о баге на GitHub",
-    "quit": "Выход"
+    "quit": "Выход",
+    "about_text": "Быстрая проверка цен для Path of Exile: наведите курсор на предмет, нажмите клавишу и узнайте его цену.",
+    "not_affiliated": "Не связано с Grinding Gear Games и не одобрено ими.",
+    "based_on": "Основано на {0} (автор SnosMe, Александр Дроздов, лицензия MIT) и {1} (автор kvan7).",
+    "price_data": "Данные о ценах: {0}"
   },
 
   "map.mods.heist": "кража",
@@ -112,9 +118,9 @@
     "open_on_wiki": "Открыть предмет в вики",
     "open_on_poedb": "Открыть предмет в PoEDB",
     "info": "Проверка предмета",
-    "corrupted": "Осквернен",
-    "twice_corrupted": "Дважды осквернен",
-    "not_corrupted": "Не осквернен",
+    "corrupted": "Осквернён",
+    "twice_corrupted": "Дважды осквернён",
+    "not_corrupted": "Не осквернён",
     "mod_tier": "Уровень: {0}",
     "mod_rank": "Ранг: {0}",
     "mod_pseudo": "Псевдо",
@@ -238,7 +244,9 @@
     "tag_mercenary_primary": "основной",
     "tag_mercenary_secondary": "дополнительный",
     "tag_mercenary_utility": "вспомогательный",
-    "tag_filter_group": "группа свойств"
+    "tag_filter_group": "группа свойств",
+    "option_merc_required": "Обяз.",
+    "option_merc_optional": "N-1"
   },
   "online_filter": {
     "offline_toggle": "Офлайн и Онлайн",
@@ -350,7 +358,12 @@
     "wait_title": "Достигнут лимит поиска",
     "wait_reason": "Сайт трейда ограничивает число поисков.",
     "wait_countdown": "Искать снова можно через {0} с",
-    "wait_ready": "Можно искать снова."
+    "wait_ready": "Можно искать снова.",
+    "rate_limits": "Лимиты запросов",
+    "rate_policy": "Правило: {0}",
+    "rate_rule": "{0} / {1} за {2} с",
+    "rate_queue": "(в очереди: {0})",
+    "error_text": "Ошибка: {0}"
   },
   "settings": {
     "title": "Настройки",
@@ -370,10 +383,10 @@
     "hotkeys": "Быстрые клавиши",
     "chat": "Чат",
     "general": "Общие",
-    "debug": "Debug",
+    "debug": "Отладка",
     "about": "О программе",
     "font_size" :"Размер шрифта",
-    "overlay_bg" :"Фон, когда окно APT кликабельно",
+    "overlay_bg" :"Фон, когда оверлей кликабелен",
     "overlay_bg_none" :"Прозрачный",
     "overlay_bg_focus_game" :"Нажатие по фону активирует окно игры",
     "poe_log_file" :"Файл логов PoE",

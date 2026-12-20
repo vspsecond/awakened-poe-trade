@@ -89,7 +89,7 @@
   <ui-error-box v-else>
     <template #name>{{ t(':error') }}</template>
     <trade-site-error-text v-if="siteError" :error="siteError" />
-    <p v-else>Error: {{ error }}</p>
+    <p v-else>{{ t(':error_text', [error]) }}</p>
     <template #actions>
       <button class="el-btn el-btn--primary" @click="execSearch">{{ t('Retry') }}</button>
       <button class="btn" @click="openTradeLink">{{ t('Browser') }}</button>

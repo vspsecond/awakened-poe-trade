@@ -1,11 +1,11 @@
 <template>
   <div class="flex gap-px">
     <template v-if="builtin">
-      <button @click="open(false)" class="el-btn !rounded-r-none">{{ t('Trade') }}</button>
+      <button @click="open(false)" class="el-btn !rounded-r-none">{{ t('trade_result.trade') }}</button>
       <button @click="open(true)" class="el-btn !rounded-l-none !px-2"><i class="fas fa-arrow-up-right-from-square text-xs text-el-text-2" /></button>
     </template>
     <button v-else
-      @click="open(true)" class="el-btn">{{ t('Trade') }} <i class="fas fa-arrow-up-right-from-square text-xs text-el-text-2" /></button>
+      @click="open(true)" class="el-btn">{{ t('trade_result.trade') }} <i class="fas fa-arrow-up-right-from-square text-xs text-el-text-2" /></button>
   </div>
 </template>
 
