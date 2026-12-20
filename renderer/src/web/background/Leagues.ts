@@ -99,7 +99,8 @@ function pickLeague (leagues: ApiLeague[], endedId: string | undefined): ApiLeag
     !PERMANENT_SC.includes(league.id) && !league.event)
   return challenge.find(league =>
     league.rules.some(rule => rule.id === 'Hardcore') === wasHardcore) ??
-    challenge[0] ?? leagues[0]
+    challenge[0] ??
+    leagues.find(league => PERMANENT_SC.includes(league.id)) ?? leagues[0]
 }
 
 function isPrivateLeague (id: string) {
