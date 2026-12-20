@@ -1,0 +1,284 @@
+== Unique Boots: Dusktoe
+filters.preset_pseudo: {"name":"Dusktoe","type":"Leatherscale Boots","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}}}}
+ [ ] Armour: # 21.. (item.armour)
+ [ ] Evasion Rating: # 21.. (item.evasion_rating)
+ [ ] # to maximum Mana 14.. (explicit.stat_1050105434)
+ [ ] #% increased Movement Speed 15.. (explicit.stat_2250533757)
+ [ ] # to maximum Life 13.. (explicit.stat_3299347043)
+
+== Normal Map: Blighted Map
+?? Area is infested with Fungal Growths
+?? Map's Item Quantity Modifiers also affect Blight Chest count at 25% value
+?? Can be Anointed up to 3 times — Unscalable Value
+?? Natural inhabitants of this area have been removed — Unscalable Value
+filters.preset_bulk: {"type":{"discriminator":"blighted","option":"63065"},"filters":{"trade_filters":{"filters":{"price":{"option":"chaos_divine"}}},"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"}}},"map_filters":{"filters":{"map_tier":{"min":16,"max":16},"map_blighted":{"option":"true"}}}}}
+
+== Rare Quiver: Broadhead Arrow Quiver
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"armour.quiver"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"}}}}}
+ [x] +# total maximum Life  130.. (pseudo.pseudo_total_life)
+ [ ] +#% total Attack Speed  9.. (pseudo.pseudo_total_attack_speed)
+ [ ] Adds # to # Lightning Damage to Attacks 64.. (explicit.stat_1754445556)
+ [ ] #% increased Damage with Bow Skills 44.. (explicit.stat_1241625305)
+ [ ] #% to Critical Strike Multiplier with Bows 35.. (explicit.stat_1712221299)
+ [ ] Bow Attacks fire an additional Arrow 1.. (explicit.stat_3885405204)
+ [ ] Cannot roll Attack Modifiers (crafted.stat_4122424929)
+
+== Unique Helmet: Subsume the Source
+filters.preset_pseudo: {"name":"Subsume the Source","type":"Faithful Helmet","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}},"armour_filters":{"filters":{"base_defence_percentile":{"min":58}}}}}
+ [x] Base Percentile: #% 58.. (item.base_percentile)
+ [x] #% increased Explicit Modifier magnitudes 460.. (explicit.stat_1581907402)
+ [x] Has # Abyssal Sockets 11.. (explicit.stat_3527617737)
+
+==  Gem: Coursing Current Support
+filters.preset_exact: {"type":"Coursing Current Support","filters":{"trade_filters":{"filters":{"price":{"option":"chaos_divine"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}}
+
+== Magic Expedition Logbook: Expedition Logbook
+I: {"type":"Expedition Logbook","filters":{"trade_filters":{"filters":{"price":{"option":"chaos_divine"}}},"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"}}},"map_filters":{"filters":{"area_level":{"min":83}}}}}
+ [x] Druids of the Broken Circle (pseudo.pseudo_logbook_faction_druids)
+II: {"type":"Expedition Logbook","filters":{"trade_filters":{"filters":{"price":{"option":"chaos_divine"}}},"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"}}},"map_filters":{"filters":{"area_level":{"min":83}}}}}
+ [x] Order of the Chalice (pseudo.pseudo_logbook_faction_order)
+
+== Unique Fishing Rod: Reefbane
+filters.preset_pseudo: {"name":"Reefbane","type":"Fishing Rod","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}}}}
+
+== Unique Gloves: Surgebinders
+filters.preset_pseudo: {"name":"Surgebinders","type":"Dragonscale Gauntlets","filters":{"misc_filters":{"filters":{"twice_corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}},"armour_filters":{"filters":{"ar":{"min":332},"ev":{"min":332}}}}}
+ [x] Armour: # 332.. (item.armour)
+ [x] Evasion Rating: # 332.. (item.evasion_rating)
+ [ ] #% to Spell Critical Strike Chance 0.75.. (implicit.stat_791835907)
+ [ ] Curse Enemies with Elemental Weakness on Hit (implicit.stat_2028847114)
+ [x] #% chance to Steal Power, Frenzy, and Endurance Charges on Hit 10.. (explicit.stat_875143443)
+ [ ] #% increased Physical Damage per Endurance Charge 4.. (explicit.stat_2481358827)
+ [x] #% increased Spell Damage per Power Charge 7.. (explicit.stat_827329571)
+ [x] #% increased Elemental Damage per Frenzy Charge 5.. (explicit.stat_1586440250)
+
+== Unique Map: Map
+filters.preset_exact: {"type":{"discriminator":"map","option":"Map"},"filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"},"mirrored":{"option":"false"},"identified":{"option":"false"}}},"map_filters":{"filters":{"map_tier":{"min":8,"max":8},"map_blighted":{"option":"false"},"map_uberblighted":{"option":"false"}}}}}
+
+== Magic Boots: Warlock Boots
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"armour.boots"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"mirrored":{"option":"false"}}},"armour_filters":{"filters":{"es":{"min":88}}}}}
+ [x] Energy Shield: # 88.. (item.energy_shield)
+ [ ] #% increased Movement Speed 35.. (pseudo.pseudo_increased_movement_speed)
+
+== Unique Claw: Al Dhih
+filters.preset_pseudo: {"name":"Al Dhih","type":"Timeworn Claw","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}},"weapon_filters":{"filters":{"pdps":{"min":95}}}}}
+ [x] Physical DPS: # 95.. (item.physical_dps)
+
+== Normal Helmet: Great Crown
+filters.preset_exact: {"type":"Great Crown","filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"}}},"armour_filters":{"filters":{"base_defence_percentile":{"min":54}}}}}
+ [x] Base Percentile: #% 54.. (item.base_percentile)
+
+== Magic Heist Gear: Flanged Arrowhead
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"heistequipment.heistweapon"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"}}}}}
+ [ ] #% increased Projectile Attack Damage 11.. (implicit.stat_2162876159)
+ [ ] # to # added Cold Damage / Players and their Minions have # to # added Cold Damage 19.. (explicit.stat_3938603844)
+ [ ] #% reduced Travel Fee 6.. (explicit.stat_2904116257)
+
+== Magic Body Armour: Sacred Chainmail
+filters.preset_exact: {"type":"Sacred Chainmail","filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"},"quality":{"min":24},"ilvl":{"min":84}}}}}
+ [ ] Base Percentile: #% 44.. (item.base_percentile)
+
+== Unique Helmet: Kaom's Command
+filters.preset_pseudo: {"name":"Kaom's Command","type":"Siege Helmet","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}}}}
+ [ ] Base Percentile: #% 19.. (item.base_percentile)
+ [ ] # to maximum Life 63.. (explicit.stat_3299347043)
+ [ ] #% increased Warcry Speed 27.. (explicit.stat_1316278494)
+ [ ] Nearby corpses Explode when you Warcry, dealing #% of their Life as Physical Damage 5.. (explicit.stat_293071889)
+ [ ] Warcry Skills have #% increased Area of Effect 30.. (explicit.stat_2567751411)
+
+== Unique Ring: Circle of Fear
+filters.preset_pseudo: {"name":"Circle of Fear","type":"Sapphire Ring","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"},"quality":{"max":0}}}}}
+ [ ] #% increased Elemental Damage 8.. (implicit.stat_3141070085)
+ [ ] #% to Lightning Resistance 8.. (implicit.stat_1671376347)
+ [ ] #% to Chaos Resistance 6.. (implicit.stat_2923486259)
+ [x] # to Dexterity 23.. (explicit.stat_3261801346)
+ [ ] Adds # to # Cold Damage 26.. (explicit.stat_2387423236)
+ [x] #% to Cold Resistance 25.. (explicit.stat_4220027924)
+ [x] #% increased Cold Damage while affected by Herald of Ice 56.. (explicit.stat_1970606344)
+ [x] Herald of Ice has #% increased Mana Reservation Efficiency 40.. (explicit.stat_3395872960)
+
+== Rare Ring: Iolite Ring
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"accessory.ring"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"mirrored":{"option":"false"}}}}}
+ [x] +#% total Elemental Resistance  66.. (pseudo.pseudo_total_elemental_resistance)
+ [x] +# total maximum Life  84.. (pseudo.pseudo_total_life)
+ [ ] +# total maximum Mana  82.. (pseudo.pseudo_total_mana)
+ [ ] Your Chilling Towers freeze enemies for # seconds while they are affected by chilling beams 0.2.. (enchant.stat_1357120250)
+ [ ] #% increased Chaos Damage 20.. (implicit.stat_736967255)
+ [ ] Non-Channelling Skills have # to Total Mana Cost ..-7 (crafted.stat_677564538)
+ [ ] #% to Damage over Time Multiplier 13.. (explicit.stat_3988349707)
+
+== Rare Amulet: Undying Flesh Talisman
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"accessory.amulet"}}},"misc_filters":{"filters":{"twice_corrupted":{"option":"false"},"quality":{"max":0}}}}}
+ [x] +#% total to Chaos Resistance  9.. (pseudo.pseudo_total_chaos_resistance)
+ [ ] +# total to Intelligence  18.. (pseudo.pseudo_total_intelligence)
+ [ ] +# total maximum Energy Shield  9.. (pseudo.pseudo_total_energy_shield)
+ [ ] # to maximum number of Raised Zombies 1.. (implicit.stat_966747987)
+ [ ] Gain # Life per Enemy Killed 11.. (explicit.stat_3695891184)
+
+== Unique Helmet: Forbidden Shako
+?? Socketed Gems are Supported by Level 25(25-35) Divine Blessing(...)
+filters.preset_pseudo: {"name":"Forbidden Shako","type":"Great Crown","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}},"armour_filters":{"filters":{"base_defence_percentile":{"min":34}}}}}
+ [x] Base Percentile: #% 34.. (item.base_percentile)
+ [x] Socketed Gems are Supported by Level # Greater Multiple Projectiles 1.. (explicit.indexable_support_1)
+ [x] # to all Attributes 28.. (explicit.stat_1379411836)
+
+==  Currency: Journey Tattoo of the Body
+filters.preset_exact: bulk ["journey-tattoo-of-the-body"]
+
+==  Currency: Forbidden Tome
+filters.preset_exact: {"type":"Forbidden Tome","filters":{"trade_filters":{"filters":{"price":{"option":"chaos_divine"}}},"map_filters":{"filters":{"area_level":{"min":83}}}}}
+
+== Unique Claw: The Wasp Nest
+filters.preset_pseudo: {"name":"The Wasp Nest","type":"Throat Stabber","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}}}}
+ [ ] Physical DPS: # 263.. (item.physical_dps)
+ [ ] Attacks per Second: # 1.88.. (item.aps)
+ [ ] Critical Strike Chance: #% 7.5.. (item.crit)
+ [ ] # to Accuracy Rating 339.. (explicit.stat_691932474)
+
+== Rare Body Armour: Triumphant Lamellar
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"armour.chest"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"}}},"socket_filters":{"filters":{"links":{"min":6}}}}}
+ [ ] Armour: # 477.. (item.armour)
+ [ ] Evasion Rating: # 599.. (item.evasion_rating)
+ [x] +#% total Elemental Resistance  36.. (pseudo.pseudo_total_elemental_resistance)
+ [x] +# total maximum Life  80.. (pseudo.pseudo_total_life)
+ [ ] # Life Regenerated per Second  13.. (pseudo.pseudo_total_life_regen)
+filters.preset_base_item: {"type":"Triumphant Lamellar","filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"},"ilvl":{"min":85}}},"socket_filters":{"filters":{"links":{"min":6}}},"armour_filters":{"filters":{"base_defence_percentile":{"min":68}}}}}
+ [x] Base Percentile: #% 68.. (item.base_percentile)
+
+== Rare Body Armour: Triumphant Lamellar
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"armour.chest"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"}}},"socket_filters":{"filters":{"links":{"min":6}}}}}
+ [ ] Armour: # 745.. (item.armour)
+ [ ] Evasion Rating: # 837.. (item.evasion_rating)
+ [x] +#% total Elemental Resistance  36.. (pseudo.pseudo_total_elemental_resistance)
+ [ ] +# total to Strength  43.. (pseudo.pseudo_total_strength)
+ [ ] +# total to Dexterity  43.. (pseudo.pseudo_total_dexterity)
+ [x] +# total maximum Life  39.. (pseudo.pseudo_total_life)
+
+== Rare Body Armour: Triumphant Lamellar
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"armour.chest"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"mirrored":{"option":"false"}}}}}
+ [ ] Armour: # 471.. (item.armour)
+ [ ] Evasion Rating: # 592.. (item.evasion_rating)
+ [x] +#% total Elemental Resistance  46.. (pseudo.pseudo_total_elemental_resistance)
+ [ ] +# total to Dexterity  28.. (pseudo.pseudo_total_dexterity)
+ [x] +# total maximum Life  50.. (pseudo.pseudo_total_life)
+ [ ] #% chance to Suppress Spell Damage 17.. (explicit.stat_3680664274)
+filters.preset_base_item: {"type":"Triumphant Lamellar","filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"mirrored":{"option":"false"},"ilvl":{"min":85}}},"armour_filters":{"filters":{"base_defence_percentile":{"min":98}}}}}
+ [x] Base Percentile: #% 98.. (item.base_percentile)
+ [x] #% chance to Suppress Spell Damage 18.. (fractured.stat_3680664274)
+
+== Rare Body Armour: Triumphant Lamellar
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"armour.chest"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"mirrored":{"option":"false"}}}}}
+ [ ] Armour: # 603.. (item.armour)
+ [ ] Evasion Rating: # 701.. (item.evasion_rating)
+ [x] +#% total to Chaos Resistance  31.. (pseudo.pseudo_total_chaos_resistance)
+ [x] +# total maximum Life  70.. (pseudo.pseudo_total_life)
+ [ ] #% chance to Suppress Spell Damage 17.. (explicit.stat_3680664274)
+
+== Rare Heist Contract: Contract: Laboratory
+filters.preset_exact: {"filters":{"trade_filters":{"filters":{"price":{"option":"chaos_divine"}}},"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"heistmission.contract"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"}}},"map_filters":{"filters":{"area_level":{"min":67}}},"heist_filters":{"filters":{"heist_counter_thaumaturgy":{"min":1}}}}}
+ [x] item.heist_job_counterthaumaturgy 1.. (item.heist_job_counterthaumaturgy)
+
+== Rare Boots: Arcanist Slippers
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"armour.boots"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"}}}}}
+ [ ] Evasion Rating: # 97.. (item.evasion_rating)
+ [ ] Energy Shield: # 94.. (item.energy_shield)
+ [ ] +# total maximum Mana  30.. (pseudo.pseudo_total_mana)
+ [ ] # Life Regenerated per Second  20.. (pseudo.pseudo_total_life_regen)
+ [ ] #% increased Stun and Block Recovery 23.. (explicit.stat_2511217560)
+ [ ] #% increased Energy Shield Recharge Rate 24.. (explicit.stat_2339757871)
+filters.preset_base_item: {"type":"Arcanist Slippers","filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"},"ilvl":{"min":85}}}}}
+ [ ] Base Percentile: #% 36.. (item.base_percentile)
+
+==  Currency: Mirrored Tablet
+filters.preset_exact: {"type":"Mirrored Tablet","filters":{"trade_filters":{"filters":{"price":{"option":"chaos_divine"}}},"map_filters":{"filters":{"area_level":{"min":83}}}}}
+ [x] Reflection of Paradise (Difficulty #) 7.. (pseudo.lake_50846)
+ [x] Reflection of the Sun (Difficulty #) 8.. (pseudo.lake_60034)
+ [ ] Reflection of Tyranny (Difficulty #) 11.. (pseudo.lake_60981)
+
+== Unique Body Armour: Briskwrap
+filters.preset_pseudo: {"name":"Briskwrap","type":"Sun Leather","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}},"armour_filters":{"filters":{"ev":{"min":640}}}}}
+ [x] Evasion Rating: # 640.. (item.evasion_rating)
+ [x] #% increased Mana Recovery from Flasks 83.. (explicit.stat_2222186378)
+ [x] #% to Cold Resistance 38.. (explicit.stat_4220027924)
+
+== Magic Flask: Divine Life Flask
+filters.preset_exact: {"type":"Divine Life Flask","filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"}}}}}
+ [x] #% reduced Amount Recovered ..66 (explicit.stat_700317374)
+ [x] Instant Recovery 100.. (explicit.stat_2503377690, {empty_if_100}explicit.stat_1526933524)
+ [x] Grants Immunity to Bleeding for # seconds if used while Bleeding / Grants Immunity to Corrupted Blood for # seconds if used while affected by Corrupted Blood 15.. (explicit.stat_182714578)
+
+== Normal Heist Contract: Contract: Prohibited Library
+filters.preset_exact: {"filters":{"trade_filters":{"filters":{"price":{"option":"chaos_divine"}}},"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"heistmission.contract"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"}}},"map_filters":{"filters":{"area_level":{"min":83}}},"heist_filters":{"filters":{"heist_deception":{"min":5}}}}}
+ [x] item.heist_job_deception 5.. (item.heist_job_deception)
+
+== Rare Amulet: Lapis Amulet
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"accessory.amulet"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"},"quality":{"max":0}}}}}
+ [ ] +# total to Strength  33.. (pseudo.pseudo_total_strength)
+ [ ] +# total to Dexterity  33.. (pseudo.pseudo_total_dexterity)
+ [ ] +# total to Intelligence  54.. (pseudo.pseudo_total_intelligence)
+ [x] +# total maximum Life  76.. (pseudo.pseudo_total_life)
+ [ ] +# total maximum Mana  76.. (pseudo.pseudo_total_mana)
+ [ ] #% to Item Rarity 6.. (explicit.stat_3917489142)
+filters.preset_base_item: {"type":"Lapis Amulet","filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"},"quality":{"max":0},"ilvl":{"min":85}}}}}
+ [x] # to Intelligence 27.. (implicit.stat_328541901)
+
+== Rare Two-Handed Axe: Labrys
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"weapon.twoaxe"}}},"misc_filters":{"filters":{"twice_corrupted":{"option":"false"}}},"weapon_filters":{"filters":{"dps":{"min":287}}}}}
+ [x] Total DPS: # 287.. (item.total_dps)
+ [ ] Attacks per Second: # 1.2.. (item.aps)
+ [ ] Critical Strike Chance: #% 5.. (item.crit)
+ [x] +#% total Elemental Resistance  20.. (pseudo.pseudo_total_elemental_resistance)
+ [ ] +# total to Strength  38.. (pseudo.pseudo_total_strength)
+ [ ] #% of Physical Attack Damage Leeched as Life 0.29.. (pseudo.pseudo_physical_attack_damage_leeched_as_life)
+ [ ] Gain # Life per Enemy Hit with Attacks 3.. (explicit.stat_2797971005)
+
+== Rare Ring: Two-Stone Ring
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"accessory.ring"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"},"quality":{"max":0}}}}}
+ [x] +#% total Elemental Resistance  24.. (pseudo.pseudo_total_elemental_resistance)
+ [ ] +# total to Strength  33.. (pseudo.pseudo_total_strength)
+ [ ] +# total to Dexterity  51.. (pseudo.pseudo_total_dexterity)
+ [ ] +# total to Intelligence  51.. (pseudo.pseudo_total_intelligence)
+ [ ] #% to Item Rarity 13.. (explicit.stat_3917489142)
+filters.preset_base_item: {"type":"Two-Stone Ring","filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"split":{"option":"false"},"mirrored":{"option":"false"},"quality":{"max":0},"ilvl":{"min":85}}}}}
+ [x] #% to Fire and Cold Resistances 12.. (implicit.stat_2915988346)
+
+== Rare Helmet: Iron Circlet
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"armour.helmet"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"}}},"armour_filters":{"filters":{"es":{"min":16}}}}}
+ [x] Energy Shield: # 16.. (item.energy_shield)
+ [x] +# total maximum Life  3.. (pseudo.pseudo_total_life)
+ [ ] +# total maximum Mana  15.. (pseudo.pseudo_total_mana)
+ [ ] # Life Regenerated per Second  2.. (pseudo.pseudo_total_life_regen)
+ [ ] #% to Item Rarity 9.. (explicit.stat_3917489142)
+
+== Unique Jewel: Forbidden Flame
+filters.preset_pseudo: {"name":"Forbidden Flame","type":"Crimson Jewel","filters":{"misc_filters":{"filters":{"twice_corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}}}}
+ [x] Allocates Necromancer if you have the matching modifier on Forbidden Flesh (explicit.stat_1190333629|10099)
+
+== Unique Jewel: Forbidden Flesh
+filters.preset_pseudo: {"name":"Forbidden Flesh","type":"Cobalt Jewel","filters":{"misc_filters":{"filters":{"twice_corrupted":{"option":"false"},"mutated":{"option":"false"},"vestigial":{"option":"false"}}}}}
+ [x] Allocates Chain Reaction if you have the matching modifier on Forbidden Flame (explicit.stat_2460506030|38918)
+
+== Rare Boots: Two-Toned Boots
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"armour.boots"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"}}}}}
+ [ ] Armour: # 151.. (item.armour)
+ [ ] Evasion Rating: # 151.. (item.evasion_rating)
+ [x] +#% total Elemental Resistance  105.. (pseudo.pseudo_total_elemental_resistance)
+ [x] +#% total to Chaos Resistance  31.. (pseudo.pseudo_total_chaos_resistance)
+ [x] +# total maximum Life  80.. (pseudo.pseudo_total_life)
+ [ ] #% increased Movement Speed 27.. (pseudo.pseudo_increased_movement_speed)
+ [ ] Cannot be Chilled (explicit.stat_283649372)
+
+== Rare Ring: Two-Stone Ring
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"accessory.ring"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"},"quality":{"max":0}}}}}
+ [x] +#% total Elemental Resistance  68.. (pseudo.pseudo_total_elemental_resistance)
+ [x] +#% total to Chaos Resistance  18.. (pseudo.pseudo_total_chaos_resistance)
+ [x] +# total maximum Life  45.. (pseudo.pseudo_total_life)
+ [ ] +# total maximum Energy Shield  13.. (pseudo.pseudo_total_energy_shield)
+ [ ] #% increased Mana Regeneration Rate 12.. (pseudo.pseudo_increased_mana_regen)
+ [ ] Adds # to # Fire Damage to Attacks 8.. (explicit.stat_1573130764)
+
+== Rare Jewel: Crimson Jewel
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"category":{"option":"jewel"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"}}}}}
+ [ ] #% total increased Physical Damage  14.. (pseudo.pseudo_increased_physical_damage)
+ [ ] #% increased Damage with Maces or Sceptres 14.. (explicit.stat_1181419800)
+ [ ] #% increased Melee Critical Strike Chance 10.. (explicit.stat_1199429645)

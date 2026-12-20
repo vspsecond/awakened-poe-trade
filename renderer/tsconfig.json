@@ -13,13 +13,15 @@
     "sourceMap": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@ipc/*": ["../ipc/*"]
+      "@ipc/*": ["../ipc/*"],
+      "@specs/*": ["./specs/*"]
     },
     "types": ["vite/client"],
     "lib": ["esnext", "dom", "dom.iterable"]
   },
   "include": [
     "src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue",
+    "specs/**/*.ts",
     "public/data/*/client_strings.js"
   ],
   "references": [{ "path": "./tsconfig.node.json" }]
