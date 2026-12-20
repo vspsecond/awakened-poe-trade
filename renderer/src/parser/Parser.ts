@@ -997,6 +997,8 @@ function parseSuperior (item: ParserState) {
 
 function parseFoulborn (item: ParserState) {
   if (item.rarity !== ItemRarity.Unique || item.isUnidentified) return
+  // Exile Lens: part of the item's own name (ru "Unholy Accomplice")
+  if (ITEM_BY_TRANSLATED('UNIQUE', item.name)?.length) return
 
   if (_$.FOULBORN_NAME.test(item.name)) {
     item.name = _$.FOULBORN_NAME.exec(item.name)![1]
