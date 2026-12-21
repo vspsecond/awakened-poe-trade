@@ -13,17 +13,12 @@
         :hint="t(':move_hint', [config.overlayKey])"
       />
       <p v-else class="el-hint px-3 py-2">{{ t(':privacy') }}</p>
-      <SettingRow v-if="enabled && widget.moved" :label="t(':moved')">
-        <button class="el-btn !h-6 !px-2 text-xs" @click="widget.moved = false">
-          {{ t(':move_back') }}
-        </button>
-      </SettingRow>
     </SettingGroup>
     <div v-if="status === 'no-log'" class="el-notice el-notice--warning" role="alert">
       <i class="fas fa-triangle-exclamation"></i> <span>{{ t(':no_log') }}</span>
     </div>
     <SettingsTimerLook v-if="enabled && onScreen" :config="config" />
-    <SettingGroup v-if="finished.length">
+    <SettingGroup v-if="stats && finished.length">
       <SettingRow :label="t(':stats')" :hint="t(':stored_hint')">
         <button
           class="el-btn !h-6 !px-2 text-xs"
@@ -56,7 +51,8 @@ import SettingRow from '../settings/SettingRow.vue'
 import SettingSwitch from '../settings/SettingSwitch.vue'
 import SettingsTimerLook from './settings-timer-look.vue'
 
-const props = defineProps(configProp())
+/** `stats`: in the statistics window, where they can be deleted. */
+const props = defineProps({ ...configProp(), stats: Boolean })
 
 const { t } = useI18nNs('map_timer')
 const { status, finished, clear } = useMapTimer()
