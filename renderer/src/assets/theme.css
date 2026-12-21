@@ -392,29 +392,6 @@ select.el-input option {
   max-width: 34rem;
   padding: 1rem 1.25rem 1.5rem;
 }
-.el-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-.el-field > .el-field__label {
-  color: var(--el-text-2);
-}
-.el-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid var(--el-border);
-  border-radius: var(--el-radius-control);
-}
-.el-group__title {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--el-text);
-  margin: -0.125rem 0 0;
-}
 .el-notice {
   display: flex;
   align-items: baseline;

@@ -1,107 +1,92 @@
 <template>
   <div class="el-page">
-    <div class="el-field" v-if="!leagues.error.value">
-      <div class="flex items-center gap-2">
-        <span class="el-section-title">{{ t('league') }}</span>
-        <button class="el-btn el-btn--ghost !h-6 !px-2 text-xs" @click="leagues.load()" :disabled="leagues.isLoading.value"><i class="fas fa-rotate-right"></i> {{ t('Refresh') }}</button>
-      </div>
-      <div v-if="leagues.isLoading.value" class="flex items-center gap-2 text-el-text-2">
-        <span class="el-spinner" /> {{ t('app.leagues_loading') }}</div>
-      <template v-else-if="leagues.list.value.length">
-        <div class="flex flex-col gap-1.5 items-start whitespace-nowrap">
-          <ui-radio v-for="league of leagues.list.value" :key="league.id"
-            v-model="leagueId" :value="league.id">{{ league.id }}</ui-radio>
-        </div>
-        <div class="flex items-center gap-x-2 mt-1">
-          <div class="text-el-text-2">{{ t('settings.private_league') }}</div>
-          <input v-model="customLeagueId" placeholder="My League (PL12345)" class="el-input flex-1" />
-        </div>
-      </template>
-    </div>
-    <ui-error-box v-else>
+    <ui-error-box v-if="leagues.error.value">
       <template #name>{{ t('app.leagues_failed') }}</template>
       <p>{{ t('app.leagues_failed_help_alt') }}</p>
       <template #actions>
         <button class="el-btn el-btn--primary" @click="leagues.load()">{{ t('Retry') }}</button>
       </template>
     </ui-error-box>
-    <div class="el-field">
-      <div class="el-field__label">{{ t('settings.account_name') }}</div>
-      <input v-model="accountName" class="el-input w-full" />
-    </div>
-    <div class="el-field">
-      <div class="el-field__label">{{ t(':show_seller') }}</div>
-      <div class="flex gap-x-4">
-        <ui-radio v-model="showSeller" :value="false">{{ t('No') }}</ui-radio>
-        <ui-radio v-model="showSeller" value="account">{{ t('settings.account_name') }}</ui-radio>
-        <ui-radio v-model="showSeller" value="ign">{{ t('settings.last_char_name') }}</ui-radio>
-      </div>
-      <div class="el-hint italic">{{ t(':highlight_hint') }}</div>
-    </div>
-    <div class="el-field">
-      <div class="el-field__label">{{ t(':fill_rolls') }}</div>
-      <div class="flex items-center gap-x-6">
-        <div class="flex items-center gap-1.5">
-          <span class="text-el-text-2">+-</span>
-          <input v-model.number="searchStatRange" class="el-input w-16 text-center tabular" />
-          <span class="text-el-text-2">%</span>
-        </div>
-        <ui-radio v-model="searchStatRange" :value="0">{{ t(':fill_roll_exact') }}</ui-radio>
-      </div>
-    </div>
-    <div class="flex flex-col gap-3">
-      <ui-checkbox
-        v-model="activateStockFilter">{{ t(':select_stock') }}</ui-checkbox>
-      <ui-checkbox
-        v-model="requestPricePrediction">{{ t(':show_prediction') }} <span class="el-chip">www.poeprices.info</span></ui-checkbox>
-      <ui-checkbox
-        v-model="showCursor">{{ t(':cursor_pos') }}</ui-checkbox>
-    </div>
-    <div class="el-group">
-      <div class="el-group__title">{{ t(':default_settings') }}</div>
-      <online-filter-core class="text-el-text-2"
-        api="trade" context="settings" :filters="onlineFilter" />
-    </div>
-    <div :class="builtinBrowser ? 'el-notice el-notice--warning flex-col !gap-1' : ''">
-      <ui-checkbox v-model="builtinBrowser">{{ t(':enable_browser') }}</ui-checkbox>
-      <div v-if="builtinBrowser" class="pl-6 text-el-text-2">{{ t(':builtin_browser_warning') }}</div>
-    </div>
-    <div class="el-group">
-      <div class="el-group__title"><i class="fas fa-triangle-exclamation text-warning mr-1.5"></i>{{ t(':warn_expensive') }}</div>
-      <ui-checkbox :values="['app', 'api']"
-        v-model="collapseListings">{{ t(':accurate_collapsed') }}</ui-checkbox>
-      <div class="el-field">
-        <div class="el-field__label">{{ t(':auto_search') }}</div>
-        <div class="flex gap-x-6">
-          <ui-toggle v-if="hotkeyQuick"
-            v-model="smartInitialSearch">
-            <span class="el-kbd">{{ hotkeyQuick }}</span>
-          </ui-toggle>
-          <ui-toggle v-if="hotkeyLocked"
-            v-model="lockedInitialSearch">
-            <span class="el-kbd">{{ hotkeyLocked }}</span>
-          </ui-toggle>
-        </div>
-      </div>
-      <div class="el-field">
-        <div class="el-field__label">{{ t(':extra_delay') }}</div>
-        <div class="flex items-center gap-2">
-          <input v-model.number="apiLatencySeconds" class="el-input w-16 text-center tabular" />
-          <span class="text-el-text-2">{{ t('seconds') }}</span>
-        </div>
-      </div>
-    </div>
+    <SettingGroup>
+      <template v-if="!leagues.error.value">
+        <SettingRow :label="t('league')">
+          <button class="el-icon-btn" @click="leagues.load()" :disabled="leagues.isLoading.value"
+            :title="t('Refresh')"><i class="fas fa-rotate-right text-xs"></i></button>
+          <span v-if="leagues.isLoading.value" class="flex items-center gap-2 text-el-text-2">
+            <span class="el-spinner" /> {{ t('app.leagues_loading') }}</span>
+          <SettingChoice v-else-if="leagueOptions.length"
+            v-model="leagueId" :options="leagueOptions" list />
+        </SettingRow>
+        <SettingRow v-if="!leagues.isLoading.value && leagues.list.value.length" :label="t('settings.private_league')">
+          <input v-model="customLeagueId" placeholder="My League (PL12345)" class="el-input w-56" />
+        </SettingRow>
+      </template>
+      <SettingRow :label="t('settings.account_name')" :hint="t(':highlight_hint')">
+        <input v-model="accountName" class="el-input w-56" />
+      </SettingRow>
+      <SettingRow :label="t(':show_seller')">
+        <SettingChoice v-model="showSeller"
+          :options="[[false, t('No')], ['account', t('settings.account_name')], ['ign', t('settings.last_char_name')]]" />
+      </SettingRow>
+    </SettingGroup>
+    <SettingGroup :title="t(':search')">
+      <SettingRow :label="t(':fill_rolls')" :hint="t(':fill_rolls_hint')">
+        <span class="text-el-text-2">±</span>
+        <input v-model.number="searchStatRange" class="el-input w-16 text-center tabular" />
+        <span class="text-el-text-2">%</span>
+      </SettingRow>
+      <SettingRow v-if="hotkeyQuick || hotkeyLocked" :label="t(':auto_search')" :hint="t(':warn_expensive')">
+        <ui-toggle v-if="hotkeyQuick"
+          v-model="smartInitialSearch">
+          <span class="el-kbd">{{ hotkeyQuick }}</span>
+        </ui-toggle>
+        <ui-toggle v-if="hotkeyLocked" class="ml-3"
+          v-model="lockedInitialSearch">
+          <span class="el-kbd">{{ hotkeyLocked }}</span>
+        </ui-toggle>
+      </SettingRow>
+      <SettingSwitch v-model="activateStockFilter" :label="t(':select_stock')" />
+    </SettingGroup>
+    <SettingGroup :title="t(':default_settings')">
+      <SettingSwitch v-model="onlineFilter.merchantOnly" :label="t('online_filter.merchant_toggle')" />
+      <SettingRow :label="t(':filter_currency')">
+        <SettingChoice v-model="onlineFilter.currency" list :options="[
+          [null, t('online_filter.currency_any')],
+          ['chaos', t('online_filter.currency_only_chaos')],
+          ['divine', t('online_filter.currency_only_div')],
+          ['chaos_divine', t('online_filter.currency_chaos_div')]
+        ]" />
+      </SettingRow>
+    </SettingGroup>
+    <SettingGroup :title="t(':display')">
+      <SettingSwitch v-model="requestPricePrediction">
+        {{ t(':show_prediction') }} <span class="el-chip ml-1">www.poeprices.info</span>
+      </SettingSwitch>
+      <SettingSwitch v-model="showCursor" :label="t(':cursor_pos')" />
+    </SettingGroup>
+    <SettingGroup advanced :title="t('settings.advanced')">
+      <SettingSwitch :label="t(':accurate_collapsed')" :hint="t(':warn_expensive')"
+        :model-value="collapseListings === 'app'"
+        @update:model-value="collapseListings = $event ? 'app' : 'api'" />
+      <SettingRow :label="t(':extra_delay')" :hint="t(':extra_delay_hint')">
+        <input v-model.number="apiLatencySeconds" class="el-input w-16 text-center tabular" />
+        <span class="text-el-text-2">{{ t('seconds') }}</span>
+      </SettingRow>
+      <SettingSwitch v-model="builtinBrowser" :label="t(':enable_browser')" />
+      <div v-if="builtinBrowser" class="px-3 py-2 text-xs text-warning">{{ t(':builtin_browser_warning') }}</div>
+    </SettingGroup>
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent, computed } from 'vue'
 import { useI18nNs } from '@/web/i18n'
-import UiRadio from '@/web/ui/UiRadio.vue'
-import UiCheckbox from '@/web/ui/UiCheckbox.vue'
 import UiToggle from '@/web/ui/UiToggle.vue'
 import UiErrorBox from '@/web/ui/UiErrorBox.vue'
-import OnlineFilterCore from './trade/OnlineFilterCore.vue'
+import SettingChoice from '../settings/SettingChoice.vue'
+import SettingGroup from '../settings/SettingGroup.vue'
+import SettingRow from '../settings/SettingRow.vue'
+import SettingSwitch from '../settings/SettingSwitch.vue'
 import { ItemFilters } from './filters/interfaces.js'
 import { configModelValue, configProp, findWidget } from '../settings/utils.js'
 import type { PriceCheckWidget } from '@/web/overlay/interfaces'
@@ -109,7 +94,7 @@ import { useLeagues } from '../background/Leagues'
 
 export default defineComponent({
   name: 'price_check.name',
-  components: { UiRadio, UiCheckbox, UiToggle, UiErrorBox, OnlineFilterCore },
+  components: { UiToggle, UiErrorBox, SettingChoice, SettingGroup, SettingRow, SettingSwitch },
   props: configProp(),
   setup (props) {
     const configWidget = computed(() => findWidget<PriceCheckWidget>('price-check', props.config)!)
@@ -125,6 +110,13 @@ export default defineComponent({
           ? props.config.leagueId ?? ''
           : '',
         set: (value) => { props.config.leagueId = value }
+      }),
+      // with the private league, which is not in the list
+      leagueOptions: computed(() => {
+        const ids = leagues.list.value.map(league => league.id)
+        const { leagueId } = props.config
+        if (ids.length && leagueId && !ids.includes(leagueId)) ids.push(leagueId)
+        return ids.map(id => [id, id] as const)
       }),
       accountName: configModelValue(() => props.config, 'accountName'),
       showSeller: configModelValue(() => configWidget.value, 'showSeller'),

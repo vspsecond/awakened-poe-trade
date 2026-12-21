@@ -1,20 +1,21 @@
 <template>
-  <template v-for="itemOrGroup of hotkeys">
-    <div v-if="'items' in itemOrGroup" class="el-group">
-      <div class="el-group__title">{{ t(itemOrGroup.translationKey) }}</div>
-      <div class="flex flex-col gap-2 text-el-text-2">
-        <SettingsHotkey v-for="item in itemOrGroup.items"
-          :schema="item" />
-      </div>
-    </div>
-    <SettingsHotkey v-else
-      :schema="itemOrGroup" />
-  </template>
+  <SettingGroup v-for="(group, idx) of groups" :key="group.translationKey"
+    :title="t(group.translationKey)" :hint="idx === 0 ? hint : undefined">
+    <SettingsHotkey v-for="item in group.items" :key="item.translationKey"
+      :schema="item" />
+  </SettingGroup>
+  <SettingGroup>
+    <SettingsHotkey v-for="item in singles" :key="item.translationKey"
+      :schema="item" />
+    <slot />
+  </SettingGroup>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import SettingGroup from './SettingGroup.vue'
 import SettingsHotkey, { HotkeySchema as SingleHotkey } from '../settings/SettingsHotkey.vue'
 
 export type HotkeySchema = SingleHotkey | HotkeyGroup
@@ -24,9 +25,14 @@ interface HotkeyGroup {
   readonly items: SingleHotkey[]
 }
 
-defineProps<{
+const props = defineProps<{
   hotkeys: readonly HotkeySchema[]
+  /** shown next to the first group's title */
+  hint?: string
 }>()
+
+const groups = computed(() => props.hotkeys.filter((entry): entry is HotkeyGroup => 'items' in entry))
+const singles = computed(() => props.hotkeys.filter((entry): entry is SingleHotkey => !('items' in entry)))
 
 const { t } = useI18n()
 </script>

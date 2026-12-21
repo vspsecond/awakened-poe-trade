@@ -38,10 +38,6 @@ const open = shallowRef(!props.advanced)
 </script>
 
 <style lang="postcss" module>
-.group + .group {
-  margin-top: 1rem;
-}
-
 .title {
   display: flex;
   align-items: center;

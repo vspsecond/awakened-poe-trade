@@ -1,19 +1,16 @@
 <template>
-  <div class="p-6 flex flex-col h-full items-center text-center">
-    <div class="flex flex-col items-center gap-2 pt-6 pb-4">
-      <span class="el-lens el-lens--lg mb-2" />
-      <p class="text-xl font-semibold tracking-wide">Exile Lens</p>
-      <p class="text-el-text-2 max-w-sm">{{ t('app.about_text') }}</p>
-      <p class="el-chip tabular mt-1">{{ t('app.version', [version]) }}</p>
-    </div>
-    <div class="el-card px-4 py-3 mt-2 max-w-md text-el-text-2 flex flex-col gap-1.5">
-      <i18n-t keypath="app.based_on" tag="p">
+  <div class="p-6 flex flex-col h-full items-center justify-center gap-2 text-center">
+    <span class="el-lens el-lens--lg mb-2" />
+    <p class="text-xl font-semibold tracking-wide">Exile Lens</p>
+    <p class="el-chip tabular">{{ t('app.version', [version]) }}</p>
+    <div class="mt-4 max-w-md text-el-text-2">
+      <i18n-t keypath="app.based_on" tag="span">
         <a class="el-link" href="https://github.com/SnosMe/awakened-poe-trade" target="_blank">Awakened PoE Trade</a>
         <a class="el-link" href="https://github.com/Kvan7/Exiled-Exchange-2" target="_blank">Exiled Exchange 2</a>
       </i18n-t>
-      <p>{{ t('app.price_data', ['pathofexile.com trade, poe.ninja, poeprices.info']) }}</p>
+      {{ t('app.price_data', ['pathofexile.com, poe.ninja, poeprices.info']) }}
     </div>
-    <p class="el-hint mt-auto pt-6">{{ t('app.not_affiliated') }}</p>
+    <p class="el-hint">{{ t('app.not_affiliated') }}</p>
   </div>
 </template>
 

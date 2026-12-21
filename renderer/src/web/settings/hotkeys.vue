@@ -1,18 +1,10 @@
 <template>
   <div class="el-page">
-    <div class="el-notice">
-      <i class="fas fa-circle-info"></i> <span>{{ t('settings.clear_hotkey') }}</span>
-    </div>
-    <div class="flex flex-col gap-3">
-      <HotkeysGeneric :hotkeys="hotkeys" />
-    </div>
-    <div class="flex items-center pt-3 border-t">
-      <label class="flex-1">{{ t('settings.stash_scroll') }}</label>
-      <div class="flex gap-x-4">
-        <ui-radio v-model="stashScroll" :value="true"><span class="el-kbd">Ctrl + MouseWheel</span></ui-radio>
-        <ui-radio v-model="stashScroll" :value="false">{{ t('Disabled') }}</ui-radio>
-      </div>
-    </div>
+    <HotkeysGeneric :hotkeys="hotkeys" :hint="t('settings.clear_hotkey')">
+      <SettingSwitch v-model="stashScroll">
+        {{ t('settings.stash_scroll') }} <span class="el-kbd ml-1">Ctrl + MouseWheel</span>
+      </SettingSwitch>
+    </HotkeysGeneric>
   </div>
 </template>
 
@@ -28,7 +20,7 @@ import { useI18n } from 'vue-i18n'
 import { configProp, configModelValue, _configModelValue, findWidget } from './utils'
 import { PriceCheckWidget } from '@/web/overlay/interfaces'
 
-import UiRadio from '@/web/ui/UiRadio.vue'
+import SettingSwitch from './SettingSwitch.vue'
 import HotkeysGeneric, { HotkeySchema } from '../settings/HotkeysGeneric.vue'
 
 const props = defineProps(configProp())
@@ -39,6 +31,7 @@ const hotkeys = computed<HotkeySchema[]>(() => {
     translationKey: 'price_check.name',
     items: [{
       translationKey: 'price_check.hotkey',
+      hintKey: 'price_check.hotkey_hint',
       config: {
         modKey: _configModelValue(priceCheckWidget, 'hotkeyHold'),
         nonModKey: _configModelValue(priceCheckWidget, 'hotkey')
