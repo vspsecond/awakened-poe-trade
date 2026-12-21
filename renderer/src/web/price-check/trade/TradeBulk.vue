@@ -397,6 +397,7 @@ export default defineComponent({
 
 .currencyImg {
   display: inline-block;
+  max-width: none; /* or the column is laid out without the icon */
   width: 1.375rem;
   height: 1.375rem;
   margin: -0.375rem 0 -0.3125rem 0.125rem;

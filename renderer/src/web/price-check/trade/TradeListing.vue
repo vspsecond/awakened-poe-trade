@@ -54,12 +54,15 @@
             </tr>
             <tr v-else :key="result.id">
               <td class="px-2 whitespace-nowrap">
-                <span :class="{ 'line-through': result.priceCurrency === 'exalted' }"><span :class="$style.price">{{ result.priceAmount }}</span><img v-if="result.priceCurrency === 'chaos'" src="/images/chaos.png" :class="$style.currencyImg" :alt="result.priceCurrency"><img v-else-if="result.priceCurrency === 'divine'" src="/images/divine.png" :class="$style.currencyImg" :alt="result.priceCurrency"><img v-else-if="result.priceCurrency === 'exalted'" src="/images/exa.png" :class="$style.currencyImg" :alt="result.priceCurrency"><span v-else :class="$style.currencyText">{{ result.priceCurrency }}</span></span>
-                <span v-if="result.listedTimes > 2" :class="$style.badge" class="ml-1 -mr-2">× {{ result.listedTimes }}</span>
-                <span v-else-if="!result.hasFee" :class="$style.stashListing">
-                  <img :class="$style.stashIcon" src="/images/stash.png">
-                  <i v-if="!result.hasNote" class="fas fa-question" />
-                </span>
+                <!-- Exile Lens: the marks stand in a column of their own, not right after each price -->
+                <div :class="$style.priceCell">
+                  <span :class="{ 'line-through': result.priceCurrency === 'exalted' }"><span :class="$style.price">{{ result.priceAmount }}</span><img v-if="result.priceCurrency === 'chaos'" src="/images/chaos.png" :class="$style.currencyImg" :alt="result.priceCurrency"><img v-else-if="result.priceCurrency === 'divine'" src="/images/divine.png" :class="$style.currencyImg" :alt="result.priceCurrency"><img v-else-if="result.priceCurrency === 'exalted'" src="/images/exa.png" :class="$style.currencyImg" :alt="result.priceCurrency"><span v-else :class="$style.currencyText">{{ result.priceCurrency }}</span></span>
+                  <span v-if="result.listedTimes > 2" :class="$style.badge">× {{ result.listedTimes }}</span>
+                  <span v-else-if="!result.hasFee" :class="$style.stashListing">
+                    <img :class="$style.stashIcon" src="/images/stash.png">
+                    <i v-if="!result.hasNote" class="fas fa-question" />
+                  </span>
+                </div>
               </td>
               <td v-if="item.stackSize" class="px-2 text-right">{{ result.stackSize }}</td>
               <td v-if="filters.itemLevel" class="px-2 whitespace-nowrap text-right">{{ result.itemLevel }}</td>
@@ -310,6 +313,13 @@ export default defineComponent({
   }
 }
 
+.priceCell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .price {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -318,6 +328,7 @@ export default defineComponent({
 
 .currencyImg {
   display: inline-block;
+  max-width: none; /* or the column is laid out without the icon */
   width: 1.375rem;
   height: 1.375rem;
   margin: -0.375rem 0 -0.3125rem 0.125rem;
@@ -399,15 +410,14 @@ export default defineComponent({
 
 .stashListing {
   position: relative;
-  display: inline-block;
-  @apply ml-1 -mr-1;
+  flex-shrink: 0;
 
   & > i {
     position: absolute;
-    line-height: inherit;
-    left: 0;
-    right: 0;
-    text-align: center;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: var(--el-text-2);
     text-shadow: 1px 1px 1px black;
   }
@@ -415,9 +425,8 @@ export default defineComponent({
 
 .stashIcon {
   filter: grayscale(1) opacity(0.5);
-  display: inline-block;
+  display: block;
   max-width: none;
   height: 1.25rem;
-  vertical-align: bottom;
 }
 </style>
