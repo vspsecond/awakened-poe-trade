@@ -6,8 +6,8 @@ import type { Part, TimerLook } from './widget'
 export type Values = { [part in Part]?: string }
 
 export interface Shown {
-  part: Part;
-  value: string;
+  part: Part
+  value: string
 }
 
 /** The pace: -0:24 when faster than the average, +0:24 when slower. */
@@ -75,6 +75,22 @@ export const SAMPLE: Required<Omit<Values, 'name'>> = {
   deaths: '1',
   ups: '0',
   hideout: '0:41'
+}
+
+/** Drawn instead of the words. */
+export const PART_ICONS: Record<Part, string> = {
+  time: 'fa-clock',
+  name: 'fa-map',
+  level: 'fa-layer-group',
+  today: 'fa-calendar-day',
+  average: 'fa-chart-simple',
+  pace: 'fa-bolt',
+  best: 'fa-trophy',
+  perHour: 'fa-gauge-high',
+  session: 'fa-flag-checkered',
+  deaths: 'fa-skull',
+  ups: 'fa-arrow-up',
+  hideout: 'fa-house'
 }
 
 /** The lines as they are drawn; "big" draws the time on their left. */
