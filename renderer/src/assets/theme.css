@@ -276,9 +276,13 @@ select.el-input option {
   color: var(--el-text);
   font-weight: 600;
 }
-#app .el-hotkey.el-hotkey--unset::placeholder {
-  color: var(--el-negative);
+#app .el-hotkey.el-hotkey--unset::placeholder,
+#app .el-hotkey.el-hotkey--missing::placeholder {
+  color: var(--el-text-3);
   font-weight: 400;
+}
+#app .el-hotkey.el-hotkey--missing::placeholder {
+  color: var(--el-negative);
 }
 
 /* ---------- chips / keys ---------- */

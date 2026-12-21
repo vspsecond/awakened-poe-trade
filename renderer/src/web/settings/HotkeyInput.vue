@@ -3,7 +3,7 @@
     @keyup="handleKeyup"
     @keydown.prevent
     :placeholder="modelValue || t('settings.no_key')"
-    :class="{ 'el-hotkey--unset': !modelValue }"
+    :class="{ 'el-hotkey--unset': !modelValue && !required, 'el-hotkey--missing': !modelValue && required }"
     class="el-input el-hotkey text-center tabular cursor-pointer" />
 </template>
 
