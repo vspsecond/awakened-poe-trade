@@ -35,7 +35,7 @@
         <input v-model.number="searchStatRange" class="el-input w-16 text-center tabular" />
         <span class="text-el-text-2">%</span>
       </SettingRow>
-      <SettingRow v-if="hotkeyQuick || hotkeyLocked" :label="t(':auto_search')" :hint="t(':warn_expensive')">
+      <SettingRow v-if="hotkeyQuick || hotkeyLocked" :label="t(':auto_search')" :hint="t(':auto_search_hint')">
         <ui-toggle v-if="hotkeyQuick"
           v-model="smartInitialSearch">
           <span class="el-kbd">{{ hotkeyQuick }}</span>

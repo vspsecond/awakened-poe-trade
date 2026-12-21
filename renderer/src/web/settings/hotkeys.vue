@@ -38,6 +38,7 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       }
     }, {
       translationKey: 'price_check.hotkey_locked',
+      hintKey: 'price_check.hotkey_locked_hint',
       config: _configModelValue(priceCheckWidget, 'hotkeyLocked')
     }]
   }, {
