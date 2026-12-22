@@ -57,7 +57,7 @@ describe('the league', () => {
 
   it('is the challenge league on the first start, without a message', async () => {
     expect(await load()).toBe('Covens')
-    expect(useLeagues().list.value.map(({ id }) => id)).toEqual(['Standard', 'Covens', 'Hardcore Covens'])
+    expect(useLeagues().list.value.map(({ id }) => id)).toEqual(['Standard', 'Hardcore', 'Covens', 'Hardcore Covens'])
     expect(shown()).toEqual([])
   })
 

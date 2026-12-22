@@ -57,7 +57,6 @@ export const useLeagues = createGlobalState(() => {
 
       const listed = leagues
         .filter(league =>
-          !PERMANENT_HC.includes(league.id) &&
           !league.rules.some(rule => rule.id === 'NoParties' ||
             (rule.id === 'HardMode' && !league.event)))
       tradeLeagues.value = listed
@@ -92,15 +91,16 @@ export const useLeagues = createGlobalState(() => {
 })
 
 // The league to use when the previous one is gone: the challenge league of
-// the same kind (hardcore or not), not an event, whatever the order.
-function pickLeague (leagues: ApiLeague[], endedId: string | undefined): ApiLeague | undefined {
-  const wasHardcore = /^(Hardcore|HC) |專家/.test(endedId ?? '')
-  const challenge = leagues.filter(league =>
-    !PERMANENT_SC.includes(league.id) && !league.event)
-  return challenge.find(league =>
+// the same kind (hardcore or not), not an event, whatever the order; else the
+// permanent one of that kind.
+export function pickLeague (leagues: ApiLeague[], endedId: string | undefined): ApiLeague | undefined {
+  const wasHardcore = /^(Hardcore|HC)( |$)|專家/.test(endedId ?? '')
+  const permanent = [...PERMANENT_SC, ...PERMANENT_HC]
+  return leagues.find(league =>
+    !permanent.includes(league.id) && !league.event &&
     league.rules.some(rule => rule.id === 'Hardcore') === wasHardcore) ??
-    challenge[0] ??
-    leagues.find(league => PERMANENT_SC.includes(league.id)) ?? leagues[0]
+    leagues.find(league => (wasHardcore ? PERMANENT_HC : PERMANENT_SC).includes(league.id)) ??
+    leagues.find(league => permanent.includes(league.id)) ?? leagues[0]
 }
 
 function isPrivateLeague (id: string) {
