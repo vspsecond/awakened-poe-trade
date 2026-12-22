@@ -3,7 +3,7 @@ import { ItemFilters, StatFilter, FilterOrGroup, INTERNAL_TRADE_IDS, InternalTra
 import { setProperty as propSet } from 'dot-prop'
 import { DateTime } from 'luxon'
 import { Host } from '@/web/background/IPC'
-import { Account, getTradeEndpoint, adjustRateLimits, RATE_LIMIT_RULES, preventQueueCreation, throwIfRefusedFor } from './common'
+import { Account, getTradeEndpoint, adjustRateLimits, RATE_LIMIT_RULES, preventQueueCreation, throwIfLongWait, throwIfRefusedFor } from './common'
 import { readTradeJson } from './TradeSiteError'
 import { stat, STAT_BY_REF_V2, pseudoStatByRef } from '@/assets/data'
 import { decodeFamilyFromSource as decodeMercenarySupports, SearchMode as MercSearchMode } from '../filters/pseudo/mercenary'
@@ -821,6 +821,7 @@ export async function requestResults (
   let data = cache.get<FetchResult[]>(resultIds)
 
   if (!data) {
+    throwIfLongWait(RATE_LIMIT_RULES.FETCH)
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH, opts.signal)
 
     const response = await Host.proxy(`${getTradeEndpoint()}/api/trade/fetch/${resultIds.join(',')}?query=${queryId}`)

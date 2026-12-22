@@ -15,7 +15,11 @@
       <trade-links v-if="list"
         :get-link="makeTradeLink" />
     </div>
-    <div class="layout-column overflow-y-auto overflow-x-hidden" :class="$style.tableWrap">
+    <div v-if="nothingFound" class="el-card p-3" role="status">
+      <h4 class="font-semibold">{{ t(':nothing_found') }}</h4>
+      <p class="text-el-text-2">{{ t(':nothing_found_hint') }}</p>
+    </div>
+    <div v-else class="layout-column overflow-y-auto overflow-x-hidden" :class="$style.tableWrap">
       <table class="table-stripped w-full tabular">
         <thead>
           <tr class="text-left">
@@ -86,6 +90,13 @@
           </template>
         </tbody>
       </table>
+      <div v-if="nextPageSize || loadMoreError" class="my-2 flex items-center gap-2 px-2">
+        <button v-if="nextPageSize" class="btn shrink-0" :disabled="loadingMore" @click="loadMore">
+          {{ t(':load_more', [nextPageSize]) }}
+          <span v-if="loadingMore" class="el-spinner" />
+        </button>
+        <span v-if="loadMoreError" class="text-xs text-negative" role="alert">{{ loadMoreErrorText }}</span>
+      </div>
     </div>
   </div>
   <rate-limit-wait-box v-else-if="rateLimitWait" :wait="rateLimitWait"
@@ -102,16 +113,17 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, computed, PropType, inject, shallowReactive, shallowRef } from 'vue'
+import { defineComponent, computed, PropType, inject } from 'vue'
 import { useI18nNs } from '@/web/i18n'
 import UiErrorBox from '@/web/ui/UiErrorBox.vue'
-import { requestTradeResultList, requestResults, createTradeRequest, PricingResult, SearchResult } from './pathofexile-trade'
+import { createTradeRequest } from './pathofexile-trade'
 import { getTradeEndpoint } from './common'
 import { AppConfig } from '@/web/Config'
 import { PriceCheckWidget } from '@/web/overlay/interfaces'
 import { ItemFilters, FilterOrGroup } from '../filters/interfaces'
 import { ParsedItem } from '@/parser'
 import OnlineFilter from './OnlineFilter.vue'
+import { useTradeApi } from './trade-api'
 import TradeLinks from './TradeLinks.vue'
 import RateLimitWaitBox from './RateLimitWaitBox.vue'
 import TradeSiteErrorText from './TradeSiteErrorText.vue'
@@ -119,118 +131,6 @@ import { RateLimitWaitError } from './RateLimitWaitError'
 import { TradeSiteError } from './TradeSiteError'
 
 const SHOW_RESULTS = 20
-const API_FETCH_LIMIT = 100
-const MIN_NOT_GROUPED = 7
-const MIN_GROUPED = 10
-
-function useTradeApi () {
-  let searchId = 0
-  let controller = new AbortController()
-  let collapseMerchant = false
-  const error = shallowRef<string | null>(null)
-  const rateLimitWait = shallowRef<RateLimitWaitError | null>(null)
-  const siteError = shallowRef<TradeSiteError | null>(null)
-  const searchResult = shallowRef<SearchResult | null>(null)
-  const fetchResults = shallowRef<PricingResult[]>([])
-
-  const groupedResults = computed(() => {
-    const out: Array<PricingResult & { listedTimes: number }> = []
-    for (const result of fetchResults.value) {
-      if (result == null) break
-      if (out.length === 0 || (result.hasFee && !collapseMerchant)) {
-        out.push({ listedTimes: 1, ...result })
-        continue
-      }
-      const existingRes = out.find((added, idx) =>
-        (
-          added.accountName === result.accountName &&
-          added.priceCurrency === result.priceCurrency &&
-          added.priceAmount === result.priceAmount
-        ) ||
-        (
-          added.accountName === result.accountName &&
-          (out.length - idx) <= 2 // last or prev
-        )
-      )
-      if (existingRes) {
-        if (existingRes.stackSize) {
-          existingRes.stackSize += result.stackSize!
-        } else {
-          existingRes.listedTimes += 1
-        }
-      } else {
-        out.push({ listedTimes: 1, ...result })
-      }
-    }
-    return out
-  })
-
-  async function search (filters: ItemFilters, stats: FilterOrGroup[]) {
-    searchId += 1
-    const _searchId = searchId
-    // a replaced search that is still waiting in the limiter sends nothing
-    controller.abort()
-    controller = new AbortController()
-    const { signal } = controller
-    try {
-      error.value = null
-      rateLimitWait.value = null
-      siteError.value = null
-      searchResult.value = null
-      const _fetchResults: PricingResult[] = shallowReactive([])
-      fetchResults.value = _fetchResults
-
-      const request = createTradeRequest(filters, stats)
-      const _searchResult = await requestTradeResultList(request, filters.trade.league, signal)
-      if (_searchId !== searchId) {
-        return
-      }
-      searchResult.value = _searchResult
-      collapseMerchant = filters.trade.collapseMerchant
-
-      // first two req are parallel, then sequential on demand
-      {
-        const r1 = (_searchResult.result.length > 0)
-          ? requestResults(_searchResult.id, _searchResult.result.slice(0, 10), { accountName: AppConfig().accountName, signal })
-              .then(results => { _fetchResults.push(...results) })
-          : Promise.resolve()
-        const r2 = (_searchResult.result.length > 10)
-          ? requestResults(_searchResult.id, _searchResult.result.slice(10, 20), { accountName: AppConfig().accountName, signal })
-              .then(results => r1
-                .then(() => { _fetchResults.push(...results) }))
-          : Promise.resolve()
-        await Promise.all([r1, r2])
-      }
-
-      let fetched = 20
-      async function fetchMore (): Promise<void> {
-        if (_searchId !== searchId) return
-        const totalGrouped = groupedResults.value.length
-        const totalNotGrouped = groupedResults.value.reduce((len, res) =>
-          res.listedTimes <= 2 ? len + 1 : len, 0)
-        if (
-          (totalNotGrouped < MIN_NOT_GROUPED || totalGrouped < MIN_GROUPED) &&
-          fetched < _searchResult.result.length &&
-          fetched < API_FETCH_LIMIT
-        ) {
-          await requestResults(_searchResult.id, _searchResult.result.slice(fetched, fetched + 10), { accountName: AppConfig().accountName, signal })
-            .then(results => { _fetchResults.push(...results) })
-          fetched += 10
-          return fetchMore()
-        }
-      }
-      await fetchMore()
-    } catch (err) {
-      if (_searchId === searchId) {
-        error.value = (err as Error).message
-        if (err instanceof RateLimitWaitError) rateLimitWait.value = err
-        if (err instanceof TradeSiteError) siteError.value = err
-      }
-    }
-  }
-
-  return { error, rateLimitWait, siteError, searchResult, groupedResults, search }
-}
 
 export default defineComponent({
   components: { OnlineFilter, TradeLinks, UiErrorBox, RateLimitWaitBox, TradeSiteErrorText },
@@ -252,7 +152,7 @@ export default defineComponent({
   setup (props, ctx) {
     const widget = computed(() => AppConfig<PriceCheckWidget>('price-check')!)
 
-    const { error, rateLimitWait, siteError, searchResult, groupedResults, search } = useTradeApi()
+    const { error, rateLimitWait, siteError, searchResult, groupedResults, nextPageSize, loadingMore, loadMoreError, loadMore, search } = useTradeApi()
 
     const showBrowser = inject<(url: string) => void>('builtin-browser')!
 
@@ -273,6 +173,16 @@ export default defineComponent({
           ? Array<undefined>(SHOW_RESULTS - groupedResults.value.length)
           : [])
       ]),
+      nothingFound: computed(() => searchResult.value?.result.length === 0),
+      nextPageSize,
+      loadingMore,
+      loadMore,
+      loadMoreError,
+      loadMoreErrorText: computed(() => {
+        const err = loadMoreError.value
+        if (err instanceof RateLimitWaitError) return t(':wait_countdown', [err.seconds])
+        return (err instanceof TradeSiteError) ? t(`:site_${err.kind}`, [err.status]) : err?.message
+      }),
       execSearch: () => { search(props.filters, props.stats) },
       error,
       rateLimitWait,
