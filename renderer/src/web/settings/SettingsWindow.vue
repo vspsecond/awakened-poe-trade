@@ -43,6 +43,9 @@ import SettingsGeneral from './general.vue'
 import SettingsAbout from './about.vue'
 import SettingsPricecheck from '../price-check/settings-price-check.vue'
 import SettingsDebug from './debug.vue'
+import SettingsStashSearch from '../stash-search/stash-search-editor.vue'
+import SettingsItemcheck from '../item-check/settings-item-check.vue'
+import SettingsMaps from '../map-check/settings-maps.vue'
 import SettingsMapTimer from '../map-timer/settings-map-timer.vue'
 
 const MENU_ICONS: Record<string, string> = {
@@ -50,6 +53,9 @@ const MENU_ICONS: Record<string, string> = {
   'settings.chat': 'fa-comment-dots',
   'settings.general': 'fa-sliders',
   'price_check.name': 'fa-coins',
+  'map_check.name': 'fa-map',
+  'item.info': 'fa-magnifying-glass',
+  'stash_search.name': 'fa-box-archive',
   'map_timer.title': 'fa-stopwatch',
   'settings.debug': 'fa-bug',
   'settings.about': 'fa-circle-info'
@@ -165,11 +171,15 @@ function menuByType (type?: string) {
   switch (type) {
     case 'price-check':
       return [[SettingsPricecheck]]
+    case 'stash-search':
+      return [[SettingsStashSearch]]
+    case 'item-check':
+      return [[SettingsItemcheck, SettingsMaps]]
     default:
       return [
         [SettingsHotkeys, SettingsChat],
         [SettingsGeneral],
-        [SettingsPricecheck],
+        [SettingsPricecheck, SettingsMaps, SettingsItemcheck],
         [SettingsMapTimer],
         [SettingsDebug, SettingsAbout]
       ]

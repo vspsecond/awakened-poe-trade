@@ -4,6 +4,9 @@ import { Host } from '@/web/background/IPC'
 import { HostConfig, ShortcutAction } from '@ipc/types'
 import type * as widget from './overlay/widgets'
 import { upgradeLook, type MapTimerWidget } from './map-timer/widget'
+import type { StashSearchWidget } from './stash-search/widget'
+import type { ItemCheckWidget } from './item-check/widget'
+import { translateMapMods, translateReadyMade } from './stash-search/ready-made'
 import { registry as widgetRegistry } from './overlay/widget-registry.js'
 import { applyNewYearTheme } from './ui/new-year'
 
@@ -25,6 +28,14 @@ export function updateConfig (updates: Config) {
   _config.value!.fontSize = usableFontSize(_config.value!.fontSize)
   document.documentElement.style.fontSize = `${_config.value!.fontSize}px`
   applyNewYearTheme(_config.value!.newYearTheme)
+  const { language, widgets } = _config.value!
+  for (const widget of widgets) {
+    if (widget.wmType === 'stash-search') {
+      translateReadyMade(widget as StashSearchWidget, language)
+    } else if (widget.wmType === 'item-check') {
+      translateMapMods((widget as ItemCheckWidget).maps, language)
+    }
+  }
 }
 
 // an empty or tiny size would leave no readable settings to change it back
@@ -216,12 +227,13 @@ function upgradeConfig (_config: Config): Config {
     config.configVersion = 18
   }
 
-  // Drop widgets of features removed from this build (item check, map check,
-  // stash search, timer, item search, image strip, delve grid).
+  // Drop widgets of features removed from this build (timer, item search,
+  // image strip, delve grid).
   config.widgets = config.widgets.filter(w => widgetRegistry.getWidgetComponent(w.wmType) != null)
   // Restore any built-in widget that is missing.
+  const known = new Set(config.widgets.map(w => w.wmType))
   for (const def of defaultConfig().widgets) {
-    if (!config.widgets.some(w => w.wmType === def.wmType)) {
+    if (!known.has(def.wmType)) {
       config.widgets.push({
         ...def,
         wmId: Math.max(0, ...config.widgets.map(_ => _.wmId)) + 1
@@ -276,12 +288,38 @@ function getConfigForHost (): HostConfig {
     action: { type: 'toggle-overlay' },
     keepModKeys: true
   })
+  const itemCheck = AppConfig<ItemCheckWidget>('item-check')!
+  for (const [shortcut, target] of [
+    [itemCheck.wikiKey, 'open-wiki'],
+    [itemCheck.craftOfExileKey, 'open-craft-of-exile'],
+    [itemCheck.poedbKey, 'open-poedb'],
+    [itemCheck.stashSearchKey, 'search-similar']
+  ] as const) {
+    if (shortcut) {
+      actions.push({ shortcut, action: { type: 'copy-item', target } })
+    }
+  }
+  if (itemCheck.hotkey) {
+    actions.push({
+      shortcut: itemCheck.hotkey,
+      action: { type: 'copy-item', target: 'item-check', focusOverlay: true }
+    })
+  }
   for (const command of config.commands) {
     if (command.hotkey) {
       actions.push({
         shortcut: command.hotkey,
         action: { type: 'paste-in-chat', text: command.text, send: command.send }
       })
+    }
+  }
+  for (const widget of config.widgets) {
+    if (widget.wmType !== 'stash-search') continue
+    const { enableHotkeys, entries } = widget as StashSearchWidget
+    for (const { hotkey, text } of enableHotkeys ? entries : []) {
+      if (hotkey) {
+        actions.push({ shortcut: hotkey, action: { type: 'stash-search', text } })
+      }
     }
   }
 

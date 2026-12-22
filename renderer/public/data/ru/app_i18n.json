@@ -49,6 +49,7 @@
 
   "map.mods.heist": "кража",
   "map.mods.outdated": "устарело",
+  "map.mods.uber": "убер",
   "Support development on": "Поддержите разработку\u00A0на",
 
   "Magic": "Волшебный",
@@ -312,7 +313,10 @@
   "stash_search": {
     "name": "Поиск в тайнике",
     "search_text": "текст или регекс",
-    "friendly_name": "нормальное название"
+    "friendly_name": "нормальное название",
+    "move_up": "Выше",
+    "move_down": "Ниже",
+    "enable_keys": "Клавиши"
   },
   "image_strip": {
     "name": "Лента изображений"

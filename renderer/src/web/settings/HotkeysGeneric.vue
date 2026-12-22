@@ -4,7 +4,7 @@
     <SettingsHotkey v-for="item in group.items" :key="item.translationKey"
       :schema="item" />
   </SettingGroup>
-  <SettingGroup>
+  <SettingGroup v-if="singles.length || $slots.default">
     <SettingsHotkey v-for="item in singles" :key="item.translationKey"
       :schema="item" />
     <slot />

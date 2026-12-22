@@ -28,12 +28,9 @@ remove renderer/src/assets/font/Fontin-Regular-Hinted.ttf
 remove renderer/src/assets/font/Fontin-SmallCaps-Hinted.ttf
 remove renderer/src/assets/font/FrizQuadrataITC-Hinted.ttf
 remove renderer/src/web/client-log
-remove renderer/src/web/item-check
 remove renderer/src/web/item-search
-remove renderer/src/web/map-check
 remove renderer/src/web/overlay/WidgetDelveGrid.vue
 remove renderer/src/web/overlay/WidgetImageStrip.vue
 remove renderer/src/web/price-check/price-prediction
 remove renderer/src/web/price-check/trade/artificial-slowdown.ts
-remove renderer/src/web/stash-search
 remove renderer/src/web/stopwatch

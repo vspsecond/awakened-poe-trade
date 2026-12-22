@@ -19,6 +19,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { configProp, configModelValue, _configModelValue, findWidget } from './utils'
 import { PriceCheckWidget } from '@/web/overlay/interfaces'
+import type { ItemCheckWidget } from '../item-check/widget'
 
 import SettingSwitch from './SettingSwitch.vue'
 import HotkeysGeneric, { HotkeySchema } from '../settings/HotkeysGeneric.vue'
@@ -27,6 +28,7 @@ const props = defineProps(configProp())
 
 const hotkeys = computed<HotkeySchema[]>(() => {
   const priceCheckWidget = findWidget<PriceCheckWidget>('price-check', props.config)!
+  const itemCheckWidget = findWidget<ItemCheckWidget>('item-check', props.config)!
   return [{
     translationKey: 'price_check.name',
     items: [{
@@ -45,6 +47,9 @@ const hotkeys = computed<HotkeySchema[]>(() => {
     translationKey: 'settings.overlay',
     config: _configModelValue(props.config, 'overlayKey'),
     required: true
+  }, {
+    translationKey: 'item.info',
+    config: _configModelValue(itemCheckWidget, 'hotkey')
   }]
 })
 

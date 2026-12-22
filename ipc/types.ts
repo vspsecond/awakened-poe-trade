@@ -43,6 +43,9 @@ export interface ShortcutAction {
     text: string
     send: boolean
   } | {
+    type: 'stash-search'
+    text: string
+  } | {
     type: 'test-only'
   }
 }
@@ -151,6 +154,9 @@ type IpcItemText =
 type IpcUserAction =
   Event<'CLIENT->MAIN::user-action', {
     action: 'quit'
+  } | {
+    action: 'stash-search'
+    text: string
   }>
 
 // Exile Lens only: show a page in the built-in trade browser window.
