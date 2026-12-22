@@ -8,7 +8,7 @@
         <a class="el-link" href="https://github.com/SnosMe/awakened-poe-trade" target="_blank">Awakened PoE Trade</a>
         <a class="el-link" href="https://github.com/Kvan7/Exiled-Exchange-2" target="_blank">Exiled Exchange 2</a>
       </i18n-t>
-      {{ t('app.price_data', ['pathofexile.com, poe.ninja, poeprices.info']) }}
+      {{ t('app.price_data', ['pathofexile.com, poe.ninja']) }}
     </div>
     <p class="el-hint">{{ t('app.not_affiliated') }}</p>
   </div>

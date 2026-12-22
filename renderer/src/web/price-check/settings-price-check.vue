@@ -59,9 +59,6 @@
       </SettingRow>
     </SettingGroup>
     <SettingGroup :title="t(':display')">
-      <SettingSwitch v-model="requestPricePrediction">
-        {{ t(':show_prediction') }} <span class="el-chip ml-1">www.poeprices.info</span>
-      </SettingSwitch>
       <SettingSwitch v-model="showCursor" :label="t(':cursor_pos')" />
     </SettingGroup>
     <SettingGroup advanced :title="t('settings.advanced')">
@@ -123,7 +120,6 @@ export default defineComponent({
       activateStockFilter: configModelValue(() => configWidget.value, 'activateStockFilter'),
       showCursor: configModelValue(() => configWidget.value, 'showCursor'),
       builtinBrowser: configModelValue(() => configWidget.value, 'builtinBrowser'),
-      requestPricePrediction: configModelValue(() => configWidget.value, 'requestPricePrediction'),
       collapseListings: configModelValue(() => configWidget.value, 'collapseListings'),
       hotkeyQuick: computed(() => configWidget.value.hotkey
         ? `${configWidget.value.hotkeyHold} + ${configWidget.value.hotkey}`

@@ -50,6 +50,5 @@ export interface PriceCheckWidget extends Widget {
   merchantOnly: boolean
   defaultCurrency: string | null
   showCursor: boolean
-  requestPricePrediction: boolean
   builtinBrowser: boolean
 }
