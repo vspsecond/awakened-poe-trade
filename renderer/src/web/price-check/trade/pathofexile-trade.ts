@@ -90,7 +90,7 @@ const INFLUENCE_PSEUDO_TEXT = {
 interface FilterBoolean { option?: 'true' | 'false' }
 interface FilterRange { min?: number, max?: number }
 
-interface TradeRequest {
+export interface TradeRequest {
   query: {
     status: { option: 'online' | 'securable' | 'available' | 'any' }
     name?: string | { discriminator: string, option: string }
@@ -292,6 +292,10 @@ export function createTradeRequest (filters: ItemFilters, stats: FilterOrGroup[]
 
   if (filters.trade.currency) {
     propSet(query.filters, 'trade_filters.filters.price.option', filters.trade.currency)
+  }
+
+  if (filters.trade.maxPrice) {
+    propSet(query.filters, 'trade_filters.filters.price.max', filters.trade.maxPrice)
   }
 
   if (

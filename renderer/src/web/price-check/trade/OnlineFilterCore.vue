@@ -1,5 +1,6 @@
 <template>
-  <div class="flex gap-x-8">
+  <!-- the popover closes on mouseleave, without a blur of the field -->
+  <div class="flex gap-x-8" @mouseleave="applyMaxPrice">
     <div class="flex flex-col gap-y-1">
       <div class="mb-1">
         <UiToggle
@@ -31,16 +32,24 @@
         <UiRadio v-model="filters.currency" value="chaos">{{ t(':currency_only_chaos') }}</UiRadio>
         <UiRadio v-model="filters.currency" value="divine">{{ t(':currency_only_div') }}</UiRadio>
         <UiRadio v-model="filters.currency" value="chaos_divine">{{ t(':currency_chaos_div') }}</UiRadio>
+        <label v-if="context === 'price-check'" class="mt-3 flex items-center gap-2" :title="t(':max_price_title')">
+          <span>{{ t(':max_price') }}</span>
+          <input v-model="maxPrice" type="text" inputmode="decimal"
+            class="el-input tabular w-16 text-right"
+            @keydown.enter="applyMaxPrice" @blur="applyMaxPrice">
+          <span>{{ maxPriceUnit(filters.currency) }}</span>
+        </label>
       </template>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { PropType } from 'vue'
+import { PropType, ref, watch } from 'vue'
 import { useI18nNs } from '@/web/i18n'
 import type { ItemFilters } from '../filters/interfaces'
 import { useLeagues } from '@/web/background/Leagues'
+import { maxPriceUnit, parseMaxPrice } from './max-price'
 
 import UiRadio from '@/web/ui/UiRadio.vue'
 import UiToggle from '@/web/ui/UiToggle.vue'
@@ -62,6 +71,22 @@ const props = defineProps({
 
 const { list: tradeLeagues } = useLeagues()
 const { t } = useI18nNs('online_filter')
+
+// every change of the filters searches again, so typing only fills this
+const maxPrice = ref('')
+function showMaxPrice () {
+  maxPrice.value = String(props.filters.maxPrice ?? '')
+}
+watch(() => props.filters.maxPrice, showMaxPrice, { immediate: true })
+
+function applyMaxPrice () {
+  const { filters } = props
+  const price = parseMaxPrice(maxPrice.value)
+  if (price !== (filters.maxPrice ?? null)) {
+    filters.maxPrice = price
+  }
+  showMaxPrice()
+}
 
 function onOfflineUpdate (offline: boolean) {
   const { filters } = props

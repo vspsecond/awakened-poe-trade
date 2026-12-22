@@ -92,6 +92,7 @@ export interface ItemFilters {
     merchantOnly: boolean
     listed: string | null
     currency: string | null
+    maxPrice?: number | null
     league: string
     collapseListings: 'api' | 'app'
     collapseMerchant: boolean

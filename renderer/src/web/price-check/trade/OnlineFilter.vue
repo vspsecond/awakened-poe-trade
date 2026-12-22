@@ -3,6 +3,7 @@
     <template #target>
       <button class="el-btn el-btn--ghost truncate" :class="showWarning() ? '!text-warning' : ''">
         <span><i class="fas fa-clock-rotate-left text-xs mr-0.5"></i> {{ t(popoverLabelId()) }}</span>
+        <span v-if="api === 'trade' && filters.trade.maxPrice">, ≤ {{ filters.trade.maxPrice }} {{ maxPriceUnit(filters.trade.currency) }}</span>
         <span v-if="showLeagueName()">, {{ filters.trade.league }}</span>
       </button>
     </template>
@@ -23,6 +24,7 @@ import UiPopover from '@/web/ui/Popover.vue'
 import OnlineFilterCore from './OnlineFilterCore.vue'
 import type { ItemFilters } from '../filters/interfaces'
 import { useLeagues } from '@/web/background/Leagues'
+import { maxPriceUnit } from './max-price'
 
 export default defineComponent({
   components: { UiRadio, UiToggle, UiPopover, OnlineFilterCore },
@@ -42,12 +44,14 @@ export default defineComponent({
 
     return {
       t,
+      maxPriceUnit,
       showLeagueName: () => leagues.selectedId.value !== props.filters.trade.league,
       showWarning: () => Boolean(
         (props.filters.trade.listed &&
           ['1day', '3days', '1week'].includes(props.filters.trade.listed)) ||
         (props.filters.trade.currency &&
-          props.filters.trade.currency !== 'chaos_divine')
+          props.filters.trade.currency !== 'chaos_divine') ||
+        (props.api === 'trade' && props.filters.trade.maxPrice)
       ),
       popoverLabelId: () => {
         if (props.filters.trade.offline) {

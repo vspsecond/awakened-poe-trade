@@ -19,6 +19,8 @@ export function useTradeApi () {
   const siteError = shallowRef<TradeSiteError | null>(null)
   const searchResult = shallowRef<SearchResult | null>(null)
   const fetchResults = shallowRef<PricingResult[]>([])
+  // the first two pages are there: enough for a typical price
+  const firstPagesLoaded = shallowRef(false)
   // listings requested so far; 0 while a search runs
   const loaded = shallowRef(0)
   const loadingMore = shallowRef(false)
@@ -76,6 +78,7 @@ export function useTradeApi () {
       rateLimitWait.value = null
       siteError.value = null
       searchResult.value = null
+      firstPagesLoaded.value = false
       loaded.value = 0
       loadingMore.value = false
       loadMoreError.value = null
@@ -106,6 +109,7 @@ export function useTradeApi () {
         if (first.status === 'rejected') throw first.reason
         fetched = (second.status === 'rejected') ? 10 : 20
         if (second.status === 'rejected') throw second.reason
+        firstPagesLoaded.value = true
       }
 
       async function fetchMore (): Promise<void> {
@@ -129,6 +133,7 @@ export function useTradeApi () {
     } catch (err) {
       if (_searchId === searchId && fetched) {
         // the listings already shown stay, "load more" goes on from there
+        firstPagesLoaded.value = true
         loaded.value = fetched
         loadMoreError.value = err as Error
       } else if (_searchId === searchId) {
@@ -166,6 +171,7 @@ export function useTradeApi () {
     siteError,
     searchResult,
     groupedResults,
+    firstPagesLoaded,
     nextPageSize,
     loadingMore,
     loadMoreError,

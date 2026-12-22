@@ -12,8 +12,21 @@
       </div>
       <online-filter v-if="list" :filters="filters" api="trade" />
       <div class="flex-1"></div>
+      <button v-if="list" class="el-icon-btn" :class="{ 'is-active': savedSearch }"
+        :title="t(savedSearch ? 'saved_searches.remove' : 'saved_searches.save')"
+        :aria-label="t(savedSearch ? 'saved_searches.remove' : 'saved_searches.save')"
+        @click="toggleSaved">
+        <i class="fa-star" :class="savedSearch ? 'fas' : 'far'" />
+      </button>
       <trade-links v-if="list"
         :get-link="makeTradeLink" />
+    </div>
+    <div v-if="summary" class="mb-1.5 px-2 text-el-text-2" :title="t(':asking_title', [summary.sellers])">
+      <i18n-t keypath="trade_result.asking_price" tag="span">
+        <span :class="$style.price">{{ summary.typical.priceAmount }}<img
+          v-if="CURRENCY_ICONS[summary.typical.priceCurrency]" :src="CURRENCY_ICONS[summary.typical.priceCurrency]"
+          :class="$style.currencyImg" :alt="summary.typical.priceCurrency"><template v-else>&nbsp;{{ summary.typical.priceCurrency }}</template></span>
+      </i18n-t>
     </div>
     <div v-if="nothingFound" class="el-card p-3" role="status">
       <h4 class="font-semibold">{{ t(':nothing_found') }}</h4>
@@ -60,7 +73,8 @@
               <td class="px-2 whitespace-nowrap">
                 <!-- Exile Lens: the marks stand in a column of their own, not right after each price -->
                 <div :class="$style.priceCell">
-                  <span :class="{ 'line-through': result.priceCurrency === 'exalted' }"><span :class="$style.price">{{ result.priceAmount }}</span><img v-if="result.priceCurrency === 'chaos'" src="/images/chaos.png" :class="$style.currencyImg" :alt="result.priceCurrency"><img v-else-if="result.priceCurrency === 'divine'" src="/images/divine.png" :class="$style.currencyImg" :alt="result.priceCurrency"><img v-else-if="result.priceCurrency === 'exalted'" src="/images/exa.png" :class="$style.currencyImg" :alt="result.priceCurrency"><span v-else :class="$style.currencyText">{{ result.priceCurrency }}</span></span>
+                  <span :class="{ 'line-through': result.priceCurrency === 'exalted' }"><span :class="[$style.price, { [$style.outlier]: summary?.outliers.has(result.id) }]">{{ result.priceAmount }}</span><img v-if="result.priceCurrency === 'chaos'" src="/images/chaos.png" :class="$style.currencyImg" :alt="result.priceCurrency"><img v-else-if="result.priceCurrency === 'divine'" src="/images/divine.png" :class="$style.currencyImg" :alt="result.priceCurrency"><img v-else-if="result.priceCurrency === 'exalted'" src="/images/exa.png" :class="$style.currencyImg" :alt="result.priceCurrency"><span v-else :class="$style.currencyText">{{ result.priceCurrency }}</span></span>
+                  <span v-if="summary?.outliers.has(result.id)" class="text-xs text-warning" :title="t(':outlier_title')">{{ t(':outlier') }}</span>
                   <span v-if="result.listedTimes > 2" :class="$style.badge">× {{ result.listedTimes }}</span>
                   <span v-else-if="!result.hasFee" :class="$style.stashListing">
                     <img :class="$style.stashIcon" src="/images/stash.png">
@@ -125,12 +139,20 @@ import { ParsedItem } from '@/parser'
 import OnlineFilter from './OnlineFilter.vue'
 import { useTradeApi } from './trade-api'
 import TradeLinks from './TradeLinks.vue'
+import { summarizeListings } from './listing-summary'
+import { usePoeninja } from '@/web/background/Prices'
+import { addSavedSearch, findSavedSearch, removeSavedSearch } from '@/web/saved-searches/saved-searches'
 import RateLimitWaitBox from './RateLimitWaitBox.vue'
 import TradeSiteErrorText from './TradeSiteErrorText.vue'
 import { RateLimitWaitError } from './RateLimitWaitError'
 import { TradeSiteError } from './TradeSiteError'
 
 const SHOW_RESULTS = 20
+
+const CURRENCY_ICONS: Record<string, string> = {
+  chaos: '/images/chaos.png',
+  divine: '/images/divine.png'
+}
 
 export default defineComponent({
   components: { OnlineFilter, TradeLinks, UiErrorBox, RateLimitWaitBox, TradeSiteErrorText },
@@ -152,7 +174,7 @@ export default defineComponent({
   setup (props, ctx) {
     const widget = computed(() => AppConfig<PriceCheckWidget>('price-check')!)
 
-    const { error, rateLimitWait, siteError, searchResult, groupedResults, nextPageSize, loadingMore, loadMoreError, loadMore, search } = useTradeApi()
+    const { error, rateLimitWait, siteError, searchResult, groupedResults, firstPagesLoaded, nextPageSize, loadingMore, loadMoreError, loadMore, search } = useTradeApi()
 
     const showBrowser = inject<(url: string) => void>('builtin-browser')!
 
@@ -163,9 +185,29 @@ export default defineComponent({
     }
 
     const { t } = useI18nNs('trade_result')
+    const { xchgRate } = usePoeninja()
+
+    const searchBody = computed(() => searchResult.value
+      ? createTradeRequest(props.filters, props.stats)
+      : null)
+    const savedSearch = computed(() => searchBody.value &&
+      findSavedSearch(props.filters.trade.league, searchBody.value))
 
     return {
       t,
+      CURRENCY_ICONS,
+      // reads the rate too, so the line fills in when the price data arrives
+      summary: computed(() => firstPagesLoaded.value
+        ? summarizeListings(groupedResults.value, xchgRate.value)
+        : null),
+      savedSearch,
+      toggleSaved () {
+        if (savedSearch.value) {
+          removeSavedSearch(savedSearch.value.id)
+        } else if (searchBody.value) {
+          addSavedSearch(props.filters.trade.league, searchBody.value, props.item, props.stats)
+        }
+      },
       list: searchResult,
       groupedResults: computed(() => [
         ...groupedResults.value,
@@ -234,6 +276,10 @@ export default defineComponent({
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--el-text);
+}
+
+.outlier {
+  color: var(--el-text-3);
 }
 
 .currencyImg {
