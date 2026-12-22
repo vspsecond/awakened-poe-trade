@@ -52,7 +52,9 @@ describe('the saved settings', () => {
   it.each([
     ['damaged', '{"configVersion": 18, "wid'],
     ['of an old format', '{"configVersion": 12, "widgets": []}'],
-    ['without a version', '{}']
+    ['without a version', '{}'],
+    ['not settings at all', 'null'],
+    ['with a widget that is none', '{"configVersion": 18, "widgets": [null]}']
   ])('start from the defaults when they are %s', async (_, saved) => {
     expect(await start(saved)).toEqual(defaults)
   })
