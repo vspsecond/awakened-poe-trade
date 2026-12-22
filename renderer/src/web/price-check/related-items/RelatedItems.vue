@@ -64,7 +64,8 @@ function getItemPrices (queryId: string) {
   }
   for (const itemId of dropEntry.query) {
     const dbItem = findItemByQueryId(itemId)
-    if (!dbItem) return { error: `Can't find "${itemId}".` }
+    // Exile Lens: a name the item data lacks does not hide the others
+    if (!dbItem) continue
 
     out.related.push({
       icon: dbItem.icon,
@@ -75,7 +76,7 @@ function getItemPrices (queryId: string) {
   }
   for (const itemId of dropEntry.items) {
     const dbItem = findItemByQueryId(itemId)
-    if (!dbItem) return { error: `Can't find "${itemId}".` }
+    if (!dbItem) continue
 
     out.items.push({
       icon: dbItem.icon,
