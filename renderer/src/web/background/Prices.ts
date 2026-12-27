@@ -16,6 +16,8 @@ const RETRY_INTERVAL_MS = 4 * 60 * 1000
 const FAIL_PAUSE_MS = 30 * 1000
 const UPDATE_INTERVAL_MS = 31 * 60 * 1000
 const INTEREST_SPAN_MS = 20 * 60 * 1000
+const SOURCE_TIMEOUT_MS = 20 * 1000
+const COPY_MAX_AGE_MS = 24 * 60 * 60 * 1000
 
 interface DbQuery {
   ns: string
@@ -56,17 +58,7 @@ export const usePoeninja = createGlobalState(() => {
 
     try {
       isLoading.value = true
-      const response = await Host.proxy(`poe.ninja/poe1/api/economy/current/dense/overviews?league=${league.id}&language=en`, {
-        signal: controller.signal,
-        // Exile Lens: an old or failed answer must not come from the browser's cache
-        cache: 'no-cache'
-      })
-      if (!response.ok) throw new Error(`prices: HTTP ${response.status}`)
-      const jsonBlob = await response.text()
-
-      const database = splitJsonBlob(jsonBlob)
-      if (!database.length) throw new Error('the price data is empty')
-      PRICES_DB = database
+      PRICES_DB = await downloadPrices(league.id, controller.signal)
       const divine = findPriceByQuery({ ns: 'ITEM', name: 'Divine Orb', variant: undefined })
       if (divine && divine.chaos >= 30) {
         xchgRate.value = divine.chaos
@@ -177,6 +169,41 @@ export const usePoeninja = createGlobalState(() => {
     initialLoading: () => isLoading.value && !PRICES_DB.length
   }
 })
+
+// Exile Lens: the prices from poe.ninja, and when it cannot be reached
+// (blocked by a provider), from the copy in our own repository.
+export async function downloadPrices (league: string, signal: AbortSignal): Promise<PriceDatabase> {
+  try {
+    return readPrices(await fetchText(
+      `poe.ninja/poe1/api/economy/current/dense/overviews?league=${encodeURIComponent(league)}&language=en`,
+      AbortSignal.any([signal, AbortSignal.timeout(SOURCE_TIMEOUT_MS)])))
+  } catch (e) {
+    if (signal.aborted) throw e
+    console.warn(e)
+  }
+  // poe.ninja's answer of the last half hour, saved by exile-lens's workflow
+  // prices.yml (scripts/save-prices.mjs)
+  const copy = await fetchText(
+    `raw.githubusercontent.com/vspsecond/exile-lens/prices/poe1/${encodeURIComponent(league)}.json`, signal)
+  const savedAt = /^{"savedAt":"([^"]+)"/.exec(copy)?.[1] ?? ''
+  if (!(Date.now() - Date.parse(savedAt) < COPY_MAX_AGE_MS)) {
+    throw new Error('the copy of the prices is too old')
+  }
+  return readPrices(copy)
+}
+
+async function fetchText (url: string, signal: AbortSignal): Promise<string> {
+  // an old or failed answer must not come from the browser's cache
+  const response = await Host.proxy(url, { signal, cache: 'no-cache' })
+  if (!response.ok) throw new Error(`prices: HTTP ${response.status}`)
+  return await response.text()
+}
+
+function readPrices (jsonBlob: string): PriceDatabase {
+  const database = splitJsonBlob(jsonBlob)
+  if (!database.length) throw new Error('the price data is empty')
+  return database
+}
 
 function denseInfoToDetailsId (info: NinjaDenseInfo): string {
   return ((info.variant) ? `${info.name}, ${info.variant}` : info.name)
