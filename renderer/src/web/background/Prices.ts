@@ -2,6 +2,7 @@ import { shallowRef, watch, readonly } from 'vue'
 import { createGlobalState } from '@vueuse/core'
 import { Host } from '@/web/background/IPC'
 import { useLeagues } from './Leagues'
+import { useNotices } from './notices'
 
 interface NinjaDenseInfo {
   chaos: number
@@ -39,6 +40,7 @@ export const usePoeninja = createGlobalState(() => {
   let downloadController: AbortController | undefined
   let lastInterestTime = 0
   let lastFailTime = 0
+  let failureShown = false
 
   async function load (force: boolean = false) {
     const league = leagues.selected.value
@@ -55,7 +57,9 @@ export const usePoeninja = createGlobalState(() => {
     try {
       isLoading.value = true
       const response = await Host.proxy(`poe.ninja/poe1/api/economy/current/dense/overviews?league=${league.id}&language=en`, {
-        signal: controller.signal
+        signal: controller.signal,
+        // Exile Lens: an old or failed answer must not come from the browser's cache
+        cache: 'no-cache'
       })
       if (!response.ok) throw new Error(`prices: HTTP ${response.status}`)
       const jsonBlob = await response.text()
@@ -68,11 +72,18 @@ export const usePoeninja = createGlobalState(() => {
         xchgRate.value = divine.chaos
       }
       lastUpdateTime = Date.now()
+      failureShown = false
     } catch (e) {
       // replaced by a newer download (another league)
       if (downloadController !== controller) return
       lastFailTime = Date.now()
       console.warn(e)
+      // Exile Lens: say once why a price check shows "?" instead of prices
+      const isWanted = (Date.now() - lastInterestTime) < INTEREST_SPAN_MS
+      if (isWanted && !PRICES_DB.length && !failureShown) {
+        failureShown = true
+        useNotices().notify('prices_failed')
+      }
     } finally {
       if (downloadController === controller) isLoading.value = false
     }
